@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PHEA AI" />
+  <title>PHEA AI - ជំនួយការផ្ទាល់ខ្លួន</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --primary: #06b6d4;
+      --primary-dark: #0891b2;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --user-bubble: #0e7490;
+      --ai-bubble: #1e293b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #22c55e;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .clear-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .clear-btn:active {
+      opacity: 0.7;
+    }
+
+    #chatBox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.ai {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .user .bubble {
+      background: linear-gradient(135deg, #0891b2, #0284c7);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai .bubble {
+      background: var(--ai-bubble);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .ai .bubble.error {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .copy-btn {
+      margin-top: 5px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .input-area {
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      line-height: 1.45;
+      max-height: 130px;
+      min-height: 44px;
+      resize: none;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    #sendBtn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #sendBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div class="brand-text">
+          <h1>PHEA AI</h1>
+          <div class="status"><span class="status-dot"></span>អនឡាញ • ផ្ទាល់ខ្លួន</div>
+        </div>
+      </div>
+      <button class="clear-btn" id="clearBtn">សម្អាតសារ</button>
+    </header>
+
+    <main id="chatBox"></main>
+
+    <form class="input-area" id="chatForm">
+      <textarea id="promptInput" rows="1" placeholder="សរសេរសំណួរទៅកាន់ AI របស់អ្នក..."></textarea>
+      <button type="submit" id="sendBtn" aria-label="ផ្ញើ">➤</button>
+    </form>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://phea-ai-server.huyday172.workers.dev";
+    const STORAGE_KEY = "phea_ai_chat_history_v1";
+
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let conversationHistory = [];
+    let isSending = false;
+
+    function loadHistory() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          conversationHistory = JSON.parse(saved);
+        }
+      } catch (e) {
+        conversationHistory = [];
+      }
+
+      chatBox.innerHTML = "";
+      if (conversationHistory.length === 0) {
+        appendMessage("ai", "សួស្តី! ខ្ញុំគឺជា PHEA AI ផ្ទាល់ខ្លួនរបស់អ្នក។ តើថ្ងៃនេះឱ្យខ្ញុំជួយអ្វីដែរ?", false);
+      } else {
+        conversationHistory.forEach(item => {
+          const role = item.role === "user" ? "user" : "ai";
+          const text = item.parts?.[0]?.text || "";
+          appendMessage(role, text, false);
+        });
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversationHistory.slice(-20)));
+      } catch (e) {}
+    }
+
+    function appendMessage(role, text, isError = false) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble" + (isError ? " error" : "");
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      if (role === "ai" && !isError) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "ចម្លងអត្ថបទ";
+        copyBtn.onclick = () => {
+          navigator.clipboard?.writeText(text);
+          copyBtn.textContent = "✓ បានចម្លង";
+          setTimeout(() => { copyBtn.textContent = "ចម្លងអត្ថបទ"; }, 1500);
+        };
+        row.appendChild(copyBtn);
+      }
+
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return row;
+    }
+
+    function appendTyping() {
+      const row = document.createElement("div");
+      row.className = "msg-row ai";
+      row.innerHTML = `<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return row;
+    }
+
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 130) + "px";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      conversationHistory = [];
+      localStorage.removeItem(STORAGE_KEY);
+      loadHistory();
+    });
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSending) return;
+
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      isSending = true;
+      sendBtn.disabled = true;
+      promptInput.value = "";
+      promptInput.style.height = "44px";
+
+      appendMessage("user", text);
+      const typingRow = appendTyping();
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            history: conversationHistory.slice(-12)
+          })
+        });
+
+        const data = await response.json();
+        typingRow.remove();
+
+        if (!response.ok || data.error) {
+          appendMessage("ai", "មានបញ្ហា៖ " + (data.error || "មិនអាចភ្ជាប់ទៅ Server បានទេ"), true);
+        } else {
+          const reply = data.reply || "គ្មានចម្លើយ។";
+          appendMessage("ai", reply, false);
+          conversationHistory.push({ role: "user", parts: [{ text }] });
+          conversationHistory.push({ role: "model", parts: [{ text: reply }] });
+          saveHistory();
+        }
+      } catch (err) {
+        typingRow.remove();
+        appendMessage("ai", "មិនអាចភ្ជាប់អ៊ីនធឺណិត ឬ Server បានទេ៖ " + err.message, true);
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+      }
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
