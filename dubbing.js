@@ -1,9 +1,16 @@
-// PHEA AI - AUTO VIDEO/SRT DUBBING (LEDA & ORUS SYNC .WAV)
+// PHEA AI - PRO AUTO VIDEO/SRT DUBBING (iOS UNLOCK + FRAME-DIFF + 4X CLEAR OCR)
 (function () {
   let dubFile = null, dubStop = false;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const toSec = (s) => { const m = s.match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000 : 0; };
   const fmtT = (t) => { const s = Math.max(0, Math.floor(t)), ms = Math.floor((t - s) * 1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor((s%3600)/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
+
+  async function safeApi(ep, body, retries = 3) {
+    for (let i = 0; i <= retries; i++) {
+      try { return await apiCall(ep, body); }
+      catch (e) { if (e.data?.needUpgrade || i === retries) throw e; await wait(2000 * (i + 1)); }
+    }
+  }
 
   function encodeWavBlob(samples, sr = 24000) {
     const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
@@ -19,6 +26,18 @@
     return new Blob([buf], { type: "audio/wav" });
   }
 
+  function getFp(src, tc, tctx) {
+    tctx.drawImage(src, 0, 0, tc.width, tc.height);
+    const d = tctx.getImageData(0, 0, tc.width, tc.height).data, g = new Uint8Array(tc.width * tc.height);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (d[i] * 77 + d[i+1] * 150 + d[i+2] * 29) >> 8;
+    return g;
+  }
+  function diffFp(a, b) {
+    if (!a || !b) return 1;
+    let c = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 20) c++;
+    return c / a.length;
+  }
+
   window.onDubFilePick = function (e) {
     const f = e.target.files?.[0]; if (!f) return;
     dubFile = f;
@@ -27,7 +46,7 @@
       const r = new FileReader();
       r.onload = (ev) => {
         document.getElementById("dubSrtBox").value = ev.target.result;
-        st.textContent = `✅ បានបញ្ចូល .SRT (${f.name}) — ចុចបញ្ចូលសំឡេងខាងក្រោម!`;
+        st.textContent = `✅ បានបញ្ចូល .SRT (${f.name}) — ចុច «២. បញ្ចូលសំឡេង Sync»!`;
       };
       r.readAsText(f);
     } else {
@@ -35,7 +54,7 @@
       if (vid.src && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
       vid.src = URL.createObjectURL(f); vid.load();
       vid.classList.remove("hidden");
-      st.textContent = `✅ បានជ្រើសវីដេអូ៖ ${f.name} — ចុចជំហានទី ១ ដើម្បីអានអក្សរ!`;
+      st.textContent = `✅ បានជ្រើសវីដេអូ៖ ${f.name} — ចុច «១. ស្កេនអក្សរវីដេអូ»!`;
     }
   };
 
@@ -43,61 +62,97 @@
     const vid = document.getElementById("dubVid"), st = document.getElementById("dubStatus");
     if (!dubFile || !vid.src) return showToast("សូមជ្រើសវីដេអូពី Files ជាមុនសិន!");
     dubStop = false;
-    if (vid.readyState < 1) await new Promise((r) => { vid.onloadedmetadata = r; setTimeout(r, 4000); });
+    st.textContent = "⚡ កំពុងដោះសោវីដេអូលើទូរសព្ទ...";
+
+    // Unlock iOS Safari video frame decoder inside user click
+    try { vid.muted = true; await vid.play(); await wait(120); vid.pause(); } catch (_) {}
+    if (vid.readyState < 2) await new Promise((r) => { vid.onloadeddata = r; setTimeout(r, 4000); });
     const dur = vid.duration || 0;
-    if (!dur) return (st.textContent = "⚠️ សូមចុច Play វីដេអូ ១ វិនាទី រួចចុចស្កេនម្ដងទៀត!");
+    if (!dur) return (st.textContent = "⚠️ មិនអាចអានវីដេអូបានទេ សូមចុច Play ១ វិនាទី រួចសាកម្ដងទៀត!");
 
     const c = document.createElement("canvas"), ctx = c.getContext("2d");
-    const entries = []; let batch = [];
+    const tc = document.createElement("canvas"); tc.width = 64; tc.height = 24;
+    const tctx = tc.getContext("2d", { willReadFrequently: true });
+
+    const entries = []; let batch = [], lastFp = null, calls = 0, lastErr = "";
+
     const flush = async () => {
       if (!batch.length) return;
-      const cur = batch; batch = [];
+      const cur = batch; batch = []; calls++;
+      st.textContent = `👁️ AI កំពុងអានឈុតទី #${calls} (${cur.length} ផ្ទាំង) • បាន ${entries.length} ឃ្លា...`;
+
       const w = cur[0].img.width, h = cur[0].img.height;
       const g = document.createElement("canvas"); g.width = w; g.height = h * cur.length;
       const gc = g.getContext("2d");
       cur.forEach((k, i) => {
         gc.drawImage(k.img, 0, i * h);
-        gc.fillStyle = "#facc15"; gc.fillRect(4, i * h + 4, 42, 24);
-        gc.fillStyle = "#000"; gc.font = "bold 16px sans-serif"; gc.fillText(`[${i+1}]`, 9, i * h + 22);
+        gc.fillStyle = "#ef4444"; gc.fillRect(0, i * h, w, 3);
+        gc.fillStyle = "#facc15"; gc.fillRect(4, i * h + 5, 44, 26);
+        gc.fillStyle = "#000"; gc.font = "bold 18px sans-serif"; gc.fillText(`[${i+1}]`, 9, i * h + 24);
       });
-      const b64 = g.toDataURL("image/jpeg", 0.82).split(",")[1];
+      const b64 = g.toDataURL("image/jpeg", 0.9).split(",")[1];
       g.width = 1; g.height = 1;
+
       try {
-        const res = await apiCall("/api/ai/chat", {
+        const res = await safeApi("/api/ai/chat", {
           accountId: state.user?.accountId || "", mode: "vision", imageBase64: b64, imageMimeType: "image/jpeg",
-          message: `Read exact Khmer subtitle text in each strip [1] to [${cur.length}] using Chuon Nath dictionary spelling. Reply ONLY lines:\n[1] text or NONE`
-        });
+          message: `This image has ${cur.length} stacked Khmer video subtitle strips labeled [1] to [${cur.length}].\nRead the EXACT Khmer subtitle text in each strip using accurate Khmer Chuon Nath dictionary spelling.\nReply ONLY one line per strip:\n[1] text or NONE`
+        }, 3);
         if (res.user) { state.user = res.user; updateUserUI(); }
         (res.reply || "").normalize("NFC").split("\n").forEach((line) => {
           const m = line.match(/^\s*\[?(\d+)\]?[:.\-\s]+(.+)$/);
           if (!m) return;
           const idx = +m[1] - 1, txt = m[2].replace(/[*#`]/g, "").trim();
-          if (idx >= 0 && idx < cur.length && txt && !/^NONE$/i.test(txt)) {
+          if (idx >= 0 && idx < cur.length && txt && !/^NONE$/i.test(txt) && txt.length >= 2) {
             const p = entries[entries.length - 1];
-            if (p && p.text.slice(0, 10) === txt.slice(0, 10)) p.end = cur[idx].end;
-            else entries.push({ start: cur[idx].start, end: cur[idx].end, text: txt });
+            const clean = (x) => x.replace(/[\s។.,!?]+/g, "");
+            if (p && (clean(p.text) === clean(txt) || clean(p.text).slice(0, 12) === clean(txt).slice(0, 12))) {
+              p.end = cur[idx].end;
+              if (txt.length > p.text.length) p.text = txt;
+            } else {
+              if (p && p.end > cur[idx].start) p.end = cur[idx].start;
+              entries.push({ start: cur[idx].start, end: cur[idx].end, text: txt });
+            }
           }
         });
-        document.getElementById("dubSrtBox").value = entries.map((e, i) => `${i+1}\n${fmtT(e.start)} --> ${fmtT(e.end)}\n${e.text}`).join("\n\n");
-      } catch (err) { st.textContent = "⚠️ " + err.message; }
-      await wait(1200);
+        if (entries.length) {
+          document.getElementById("dubSrtBox").value = entries.map((e, i) => `${i+1}\n${fmtT(e.start)} --> ${fmtT(e.end)}\n${e.text}`).join("\n\n");
+        }
+      } catch (err) {
+        lastErr = err.message;
+        if (err.data?.needUpgrade) { dubStop = true; openVipModal(); }
+      }
+      if (!dubStop) await wait(1200);
     };
 
-    for (let t = 0.5; t < dur; t += 2) {
+    for (let t = 0.5; t < dur; t += 1.5) {
       if (dubStop) break;
       vid.currentTime = t;
-      await new Promise((r) => { const d = () => { vid.removeEventListener("seeked", d); r(); }; vid.addEventListener("seeked", d); setTimeout(d, 1200); });
-      const cy = Math.floor(vid.videoHeight * 0.7), ch = vid.videoHeight - cy;
-      c.width = Math.min(860, vid.videoWidth || 640); c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 140;
+      await new Promise((r) => { const d = () => { vid.removeEventListener("seeked", d); r(); }; vid.addEventListener("seeked", d); setTimeout(d, 1500); });
+      await wait(60); // Wait 1 frame for iOS render
+
+      const cy = Math.floor(vid.videoHeight * 0.68), ch = vid.videoHeight - cy;
+      c.width = Math.min(1024, vid.videoWidth || 640);
+      c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 180;
       ctx.drawImage(vid, 0, cy, vid.videoWidth, ch, 0, 0, c.width, c.height);
+
+      const fp = getFp(c, tc, tctx);
+      if (lastFp && diffFp(fp, lastFp) < 0.05) {
+        if (batch.length) batch[batch.length - 1].end = Math.min(dur, t + 1.5);
+        else if (entries.length) entries[entries.length - 1].end = Math.min(dur, t + 1.5);
+        st.textContent = `⚡ ស្កេន ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
+        continue;
+      }
+      lastFp = fp;
       const snap = document.createElement("canvas"); snap.width = c.width; snap.height = c.height;
       snap.getContext("2d").drawImage(c, 0, 0);
-      batch.push({ start: t, end: Math.min(dur, t + 2), img: snap });
-      st.textContent = `👁️ កំពុងស្កេន ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
-      if (batch.length >= 8) await flush();
+      batch.push({ start: t, end: Math.min(dur, t + 1.5), img: snap });
+      if (batch.length >= 4) await flush();
     }
     if (!dubStop) await flush();
-    st.textContent = entries.length ? `✅ អានបាន ${entries.length} ឃ្លា! ឥឡូវចុច «២. បញ្ចូលសំឡេង»។` : "⚠️ រកមិនឃើញអក្សរទេ!";
+
+    if (entries.length) st.textContent = `✅ អានបាន ${entries.length} ឃ្លា! ពិនិត្យអក្សរ រួចចុច «២. បញ្ចូលសំឡេង Sync»។`;
+    else st.textContent = lastErr ? `⚠️ AI មានបញ្ហា៖ ${lastErr}` : "⚠️ រកមិនឃើញអក្សរទេ! សូមចុច Play វីដេអូ ១ វិនាទី រួចសាកម្ដងទៀត។";
   };
 
   window.runAutoDubSync = async function () {
@@ -123,7 +178,7 @@
       if (dubStop) break;
       st.textContent = `🎙️ ${voice} កំពុងនិយាយឃ្លាទី ${i+1}/${blocks.length}...`;
       try {
-        const res = await apiCall("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice });
+        const res = await safeApi("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice }, 2);
         if (res.user) { state.user = res.user; updateUserUI(); }
         if (res.audioBase64) {
           const bin = atob(res.audioBase64), arr = new Uint8Array(bin.length);
@@ -138,7 +193,7 @@
       } catch (err) {
         if (err.data?.needUpgrade) { openVipModal(); break; }
       }
-      await wait(800);
+      await wait(900);
     }
     try { await ctx.close(); } catch (_) {}
 
