@@ -11,105 +11,34 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-main: #070d19;
-      --bg-card: #0f172a;
-      --bg-input: #1e293b;
-      --accent: #06b6d4;
-      --accent-2: #f59e0b;
-      --border-color: rgba(148, 163, 184, 0.16);
-      --font-scale: 16px;
-    }
-    body.theme-black {
-      --bg-main: #000000;
-      --bg-card: #0a0a0a;
-      --bg-input: #171717;
-      --accent: #38bdf8;
-    }
-    body.theme-emerald {
-      --bg-main: #041311;
-      --bg-card: #09201d;
-      --bg-input: #11322e;
-      --accent: #10b981;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-main);
-      color: #f8fafc;
-      font-size: var(--font-scale);
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      overflow-x: hidden;
-    }
-    input, textarea, select {
-      font-size: 16px !important;
-    }
-    .card-bg {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-    }
-    .input-bg {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-    }
-    .code-font {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.25); }
-    .glow-gold { box-shadow: 0 0 20px rgba(245, 158, 11, 0.25); }
-
-    /* Markdown Typography Styling */
-    .ai-md strong { color: #ffffff; font-weight: 700; }
-    .ai-md em { color: #cbd5e1; font-style: italic; }
-    .ai-md h1, .ai-md h2, .ai-md h3 {
-      color: #38bdf8;
-      font-weight: 700;
-      margin: 0.75em 0 0.35em;
-      line-height: 1.35;
-    }
-    .ai-md h1 { font-size: 1.15em; }
-    .ai-md h2 { font-size: 1.08em; }
-    .ai-md h3 { font-size: 1.02em; }
-    .ai-md ul, .ai-md ol {
-      margin: 0.45em 0;
-      padding-left: 1.25em;
-    }
-    .ai-md ul { list-style-type: disc; }
-    .ai-md ol { list-style-type: decimal; }
-    .ai-md li { margin: 0.25em 0; }
-    .ai-md hr {
-      border: 0;
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
-      margin: 0.8em 0;
-    }
-    .ai-md blockquote {
-      border-left: 3px solid #06b6d4;
-      padding-left: 0.75em;
-      margin: 0.5em 0;
-      color: #94a3b8;
-    }
-    .ai-md code.inline-code {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: #7dd3fc;
-      padding: 0.1em 0.35em;
-      border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88em;
-    }
-    .ai-md a {
-      color: #38bdf8;
-      text-decoration: underline;
-    }
+    :root { --bg-main:#070d19; --bg-card:#0f172a; --bg-input:#1e293b; --accent:#06b6d4; --accent-2:#f59e0b; --border-color:rgba(148,163,184,0.16); --font-scale:16px; }
+    body.theme-black { --bg-main:#000000; --bg-card:#0a0a0a; --bg-input:#171717; --accent:#38bdf8; }
+    body.theme-emerald { --bg-main:#041311; --bg-card:#09201d; --bg-input:#11322e; --accent:#10b981; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:'Kantumruy Pro',-apple-system,BlinkMacSystemFont,sans-serif; background-color:var(--bg-main); color:#f8fafc; font-size:var(--font-scale); padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); overflow-x:hidden; }
+    input,textarea,select { font-size:16px !important; }
+    .card-bg { background-color:var(--bg-card); border:1px solid var(--border-color); }
+    .input-bg { background-color:var(--bg-input); border:1px solid var(--border-color); }
+    .code-font { font-family:'JetBrains Mono',monospace; }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+    .glow-gold { box-shadow:0 0 20px rgba(245,158,11,0.25); }
+    .ai-md strong { color:#fff; font-weight:700; }
+    .ai-md em { color:#cbd5e1; font-style:italic; }
+    .ai-md h1,.ai-md h2,.ai-md h3 { color:#38bdf8; font-weight:700; margin:.75em 0 .35em; line-height:1.35; }
+    .ai-md h1 { font-size:1.15em; } .ai-md h2 { font-size:1.08em; } .ai-md h3 { font-size:1.02em; }
+    .ai-md ul,.ai-md ol { margin:.45em 0; padding-left:1.25em; }
+    .ai-md ul { list-style-type:disc; } .ai-md ol { list-style-type:decimal; }
+    .ai-md li { margin:.25em 0; }
+    .ai-md hr { border:0; border-top:1px solid rgba(148,163,184,0.25); margin:.8em 0; }
+    .ai-md blockquote { border-left:3px solid #06b6d4; padding-left:.75em; margin:.5em 0; color:#94a3b8; }
+    .ai-md code.inline-code { background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.25); color:#7dd3fc; padding:.1em .35em; border-radius:6px; font-family:'JetBrains Mono',monospace; font-size:.88em; }
+    .ai-md a { color:#38bdf8; text-decoration:underline; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- PIN LOCK SCREEN (Feature #14) -->
+  <!-- PIN LOCK -->
   <div id="pinLockScreen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md hidden flex-col items-center justify-center p-6">
     <div class="card-bg rounded-3xl p-6 w-full max-w-sm text-center space-y-4">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-3xl">🔒</div>
@@ -120,11 +49,11 @@
     </div>
   </div>
 
-  <!-- TOP HEADER -->
+  <!-- HEADER -->
   <header class="sticky top-0 z-30 card-bg border-x-0 border-t-0 px-3 py-2.5">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <button onclick="toggleSidebar()" class="p-2 rounded-xl input-bg text-slate-200 active:scale-95" title="ប្រវត្តិជជែក">☰</button>
+        <button onclick="toggleSidebar()" class="p-2 rounded-xl input-bg text-slate-200 active:scale-95">☰</button>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span id="headerAppName" class="font-bold text-sm sm:text-base bg-gradient-to-r from-cyan-400 to-amber-300 bg-clip-text text-transparent truncate">PHEA AI ULTIMATE</span>
@@ -137,20 +66,15 @@
           </div>
         </div>
       </div>
-
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="claimDailyCheckIn()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold active:scale-95">🎁 រង្វាន់</button>
         <button onclick="openVipModal()" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-bold active:scale-95 shadow">👑 VIP</button>
-        <button onclick="openAdminModal()" class="p-2 rounded-xl input-bg text-amber-400 text-xs font-bold active:scale-95" title="Admin Dashboard">⚙️</button>
+        <button onclick="openAdminModal()" class="p-2 rounded-xl input-bg text-amber-400 text-xs font-bold active:scale-95">⚙️</button>
       </div>
     </div>
-
-    <!-- ANNOUNCEMENT MARQUEE -->
     <div id="announcementBar" class="max-w-4xl mx-auto mt-2 px-3 py-1 rounded-lg bg-cyan-950/50 border border-cyan-500/20 text-[11px] text-cyan-200 truncate">
       🎉 ប្រូម៉ូសិនពិសេស! ទិញកញ្ចប់ VIP ថ្ងៃនេះ ទទួលបានក្រេឌីតប្រើប្រាស់ភ្លាមៗដោយស្វ័យប្រវត្តិ!
     </div>
-
-    <!-- NAVIGATION TABS -->
     <nav class="max-w-4xl mx-auto mt-2 flex gap-1.5 overflow-x-auto no-scrollbar">
       <button onclick="switchMainTab('chat')" id="tabBtn-chat" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0">💬 ជជែក AI & Vision</button>
       <button onclick="switchMainTab('studio')" id="tabBtn-studio" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-300 shrink-0">🎬 ស្ទូឌីយោ 30 មុខងារ</button>
@@ -158,7 +82,7 @@
     </nav>
   </header>
 
-  <!-- CHAT HISTORY DRAWER (Feature #5) -->
+  <!-- HISTORY DRAWER -->
   <div id="historyDrawer" class="fixed inset-0 z-40 hidden">
     <div onclick="toggleSidebar()" class="absolute inset-0 bg-black/70"></div>
     <div class="relative w-72 max-w-[82vw] h-full card-bg border-y-0 border-l-0 p-4 flex flex-col justify-between">
@@ -177,14 +101,19 @@
     </div>
   </div>
 
-  <!-- MAIN CONTENT CONTAINER -->
+  <!-- MAIN -->
   <main class="flex-1 max-w-4xl w-full mx-auto flex flex-col">
-
-    <!-- ==================================================================== -->
-    <!-- TAB 1: AI CHAT, VISION, ROLES, VOICE, CODE PREVIEW                   -->
-    <!-- ==================================================================== -->
+    <!-- TAB 1: CHAT -->
     <section id="view-chat" class="flex-1 flex flex-col justify-between p-3 gap-2">
-      <!-- AI Role Selector & Quick Prompts (Features #1, #15) -->
+      <!-- 4 AI SUPER MODES -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setChatMode('auto')" id="modeBtn-auto" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0">✨ Auto</button>
+        <button onclick="setChatMode('image')" id="modeBtn-image" class="px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-pink-300 shrink-0">🎨 គូររូប (ChatGPT)</button>
+        <button onclick="setChatMode('think')" id="modeBtn-think" class="px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-sky-300 shrink-0">🧠 Deep Think (Gemini)</button>
+        <button onclick="setChatMode('artifact')" id="modeBtn-artifact" class="px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-amber-300 shrink-0">⚡ Artifact (Claude)</button>
+        <button onclick="setChatMode('grok')" id="modeBtn-grok" class="px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-rose-300 shrink-0">🔥 Grok Mode</button>
+      </div>
+
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <select id="aiRoleSelect" onchange="onRoleChange()" class="px-3 py-1.5 rounded-xl input-bg text-xs text-cyan-300 font-semibold outline-none shrink-0">
           <option value="">🧠 តួនាទី៖ ជំនួយការទូទៅឆ្លាតវៃ</option>
@@ -199,13 +128,11 @@
       </div>
 
       <div id="customRoleBox" class="hidden">
-        <input id="customRoleInput" type="text" placeholder="សរសេរច្បាប់បញ្ជាឱ្យ AI (ឧ. ឆ្លើយបែបកំប្លែង ឬជាគ្រូពេទ្យ)..." class="w-full px-3 py-2 rounded-xl input-bg text-xs text-white outline-none" />
+        <input id="customRoleInput" type="text" placeholder="សរសេរច្បាប់បញ្ជាឱ្យ AI..." class="w-full px-3 py-2 rounded-xl input-bg text-xs text-white outline-none" />
       </div>
 
-      <!-- Messages List -->
       <div id="chatMessages" class="flex-1 space-y-3 overflow-y-auto pb-28 min-h-[55vh]"></div>
 
-      <!-- Bottom Input Bar -->
       <div class="sticky bottom-0 pt-2 pb-2 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)] to-transparent">
         <div id="imagePreviewBar" class="hidden mb-2 p-2 rounded-xl card-bg flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -214,90 +141,62 @@
           </div>
           <button onclick="clearAttachedImage()" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 text-xs">លុប</button>
         </div>
-
         <div class="card-bg rounded-2xl p-2 flex items-end gap-1.5 shadow-lg">
-          <label class="p-2.5 rounded-xl input-bg text-cyan-400 cursor-pointer active:scale-95 shrink-0" title="ផ្ញើរូបភាព (Vision)">
-            📷
-            <input id="visionFileInput" type="file" accept="image/*" class="hidden" onchange="handleVisionImageSelect(event)" />
+          <label class="p-2.5 rounded-xl input-bg text-cyan-400 cursor-pointer active:scale-95 shrink-0">
+            📷<input id="visionFileInput" type="file" accept="image/*" class="hidden" onchange="handleVisionImageSelect(event)" />
           </label>
-          <button id="micBtn" onclick="toggleVoiceInput()" class="p-2.5 rounded-xl input-bg text-amber-400 active:scale-95 shrink-0" title="និយាយបញ្ជាដោយសំឡេង">🎙️</button>
+          <button id="micBtn" onclick="toggleVoiceInput()" class="p-2.5 rounded-xl input-bg text-amber-400 active:scale-95 shrink-0">🎙️</button>
           <textarea id="chatInput" rows="1" placeholder="សរសេរសំណួរ ឬបញ្ជាទៅកាន់ PHEA AI..." class="flex-1 bg-transparent text-white px-2 py-2 outline-none resize-none max-h-32" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChatMessage();}"></textarea>
           <button id="sendBtn" onclick="sendChatMessage()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold active:scale-95 shrink-0">ផ្ញើ ➤</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================================================================== -->
-    <!-- TAB 2: 30 AI CREATIVE & BUSINESS STUDIOS                             -->
-    <!-- ==================================================================== -->
+    <!-- TAB 2: STUDIO -->
     <section id="view-studio" class="hidden p-3 space-y-4 pb-20">
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <button onclick="openStudioTool('imageGen')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400 transition">
-          <div class="text-2xl mb-1">🎨</div>
-          <div class="font-bold text-xs text-cyan-300">AI គូររូបភាព</div>
-          <div class="text-[11px] text-slate-400">បង្កើតរូបភាព 16:9 / 9:16</div>
+        <button onclick="openStudioTool('imageGen')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400">
+          <div class="text-2xl mb-1">🎨</div><div class="font-bold text-xs text-cyan-300">AI គូររូបភាព</div><div class="text-[11px] text-slate-400">បង្កើតរូបភាព Flux AI</div>
         </button>
-        <button onclick="openStudioTool('khmerVoice')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400 transition">
-          <div class="text-2xl mb-1">🎙️</div>
-          <div class="font-bold text-xs text-amber-300">សំឡេង AI ខ្មែរ & តួអង្គ</div>
-          <div class="text-[11px] text-slate-400">Orus / Leda & Dubbing</div>
+        <button onclick="openStudioTool('khmerVoice')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400">
+          <div class="text-2xl mb-1">🎙️</div><div class="font-bold text-xs text-amber-300">សំឡេង AI ខ្មែរ & តួអង្គ</div><div class="text-[11px] text-slate-400">Orus / Leda & Dubbing</div>
         </button>
-        <button onclick="openStudioTool('storyScenes')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400 transition">
-          <div class="text-2xl mb-1">🎬</div>
-          <div class="font-bold text-xs text-emerald-300">និពន្ធរឿង & Scene Lock</div>
-          <div class="text-[11px] text-slate-400">រក្សាមុខតួអង្គ 10–50 ឈុត</div>
+        <button onclick="openStudioTool('storyScenes')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400">
+          <div class="text-2xl mb-1">🎬</div><div class="font-bold text-xs text-emerald-300">និពន្ធរឿង & Scene Lock</div><div class="text-[11px] text-slate-400">រក្សាមុខតួអង្គ 10–50 ឈុត</div>
         </button>
-        <button onclick="openStudioTool('srtMaker')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400 transition">
-          <div class="text-2xl mb-1">💬</div>
-          <div class="font-bold text-xs text-purple-300">បង្កើតអក្សររត់ .SRT</div>
-          <div class="text-[11px] text-slate-400">គណនាម៉ោង & ទាញយក SRT</div>
+        <button onclick="openStudioTool('srtMaker')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400">
+          <div class="text-2xl mb-1">💬</div><div class="font-bold text-xs text-purple-300">បង្កើតអក្សររត់ .SRT</div><div class="text-[11px] text-slate-400">គណនាម៉ោង & ទាញយក SRT</div>
         </button>
-        <button onclick="openStudioTool('tiktokSeo')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400 transition">
-          <div class="text-2xl mb-1">🚀</div>
-          <div class="font-bold text-xs text-pink-300">TikTok, Ads & Thumbnail</div>
-          <div class="text-[11px] text-slate-400">Caption លក់ & YouTube SEO</div>
+        <button onclick="openStudioTool('tiktokSeo')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400">
+          <div class="text-2xl mb-1">🚀</div><div class="font-bold text-xs text-pink-300">TikTok, Ads & Thumbnail</div><div class="text-[11px] text-slate-400">Caption លក់ & YouTube SEO</div>
         </button>
-        <button onclick="openStudioTool('fileOcr')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400 transition">
-          <div class="text-2xl mb-1">📄</div>
-          <div class="font-bold text-xs text-sky-300">អានឯកសារ & Image-to-Prompt</div>
-          <div class="text-[11px] text-slate-400">OCR រូបភាព & វិភាគកូដ/TXT</div>
+        <button onclick="openStudioTool('fileOcr')" class="card-bg p-3 rounded-2xl text-left hover:border-cyan-400">
+          <div class="text-2xl mb-1">📄</div><div class="font-bold text-xs text-sky-300">អានឯកសារ & Image-to-Prompt</div><div class="text-[11px] text-slate-400">OCR រូបភាព & វិភាគកូដ/TXT</div>
         </button>
       </div>
-
-      <!-- ACTIVE STUDIO WORKSPACE -->
       <div id="studioWorkspace" class="card-bg rounded-2xl p-4 space-y-3"></div>
     </section>
 
-    <!-- ==================================================================== -->
-    <!-- TAB 3: VAULT, FAVORITES, BRAND MEMORY, ACCOUNT SYNC & SETTINGS       -->
-    <!-- ==================================================================== -->
+    <!-- TAB 3: VAULT -->
     <section id="view-vault" class="hidden p-3 space-y-4 pb-20">
-      <!-- Cloud Account Sync & Referral (#19, #22) -->
       <div class="card-bg rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-cyan-400">👤 គណនី Cloud & ណែនាំមិត្តភក្តិ</h3>
           <span id="vaultPlanLabel" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold">FREE PLAN</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="p-2.5 rounded-xl input-bg">
-            <div class="text-slate-400">Account ID</div>
-            <div id="vaultAccountId" class="font-bold code-font text-white mt-0.5">PHEA-XXXXXX</div>
-          </div>
-          <div class="p-2.5 rounded-xl input-bg">
-            <div class="text-slate-400">លេខសម្ងាត់ PIN គណនី</div>
-            <div id="vaultAccountPin" class="font-bold code-font text-amber-300 mt-0.5">••••</div>
-          </div>
+          <div class="p-2.5 rounded-xl input-bg"><div class="text-slate-400">Account ID</div><div id="vaultAccountId" class="font-bold code-font text-white mt-0.5">PHEA-XXXXXX</div></div>
+          <div class="p-2.5 rounded-xl input-bg"><div class="text-slate-400">PIN គណនី</div><div id="vaultAccountPin" class="font-bold code-font text-amber-300 mt-0.5">••••</div></div>
         </div>
         <div class="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/20 space-y-1.5">
-          <div class="text-xs font-semibold text-cyan-300">🎁 ចែករំលែក Link ណែនាំមិត្តភក្តិ (ទទួលបាន +30 ក្រេឌីតទាំងសងខាង!)</div>
+          <div class="text-xs font-semibold text-cyan-300">🎁 ចែករំលែក Link ណែនាំមិត្តភក្តិ (+30 ក្រេឌីតទាំងសងខាង!)</div>
           <div class="flex gap-2">
             <input id="referralLinkInput" readonly class="flex-1 px-2.5 py-1.5 rounded-lg input-bg text-xs text-slate-200 code-font" />
             <button onclick="copyReferralLink()" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-bold">Copy</button>
           </div>
         </div>
-        <!-- Switch / Login to another Account -->
         <details class="text-xs">
-          <summary class="cursor-pointer text-slate-400 hover:text-white">🔄 ប្ដូរចូលគណនី Cloud ផ្សេង (បញ្ចូល ID & PIN)</summary>
+          <summary class="cursor-pointer text-slate-400 hover:text-white">🔄 ប្ដូរចូលគណនី Cloud ផ្សេង (ID & PIN)</summary>
           <div class="mt-2 flex gap-2">
             <input id="loginIdInput" placeholder="PHEA-XXXXXX" class="flex-1 px-2.5 py-2 rounded-xl input-bg text-white uppercase" />
             <input id="loginPinInput" placeholder="PIN" maxlength="4" class="w-20 px-2.5 py-2 rounded-xl input-bg text-white text-center" />
@@ -306,20 +205,17 @@
         </details>
       </div>
 
-      <!-- Business Brand Memory (#20) -->
       <div class="card-bg rounded-2xl p-4 space-y-2">
-        <h3 class="font-bold text-amber-300 text-sm">🏢 ចងចាំព័ត៌មានអាជីវកម្ម / ឆានែលរបស់អ្នក (Brand Memory)</h3>
-        <p class="text-xs text-slate-400">AI នឹងចងចាំព័ត៌មាននេះគ្រប់ពេលសរសេរអត្ថបទ ឬឆ្លើយសំណួរ៖</p>
-        <textarea id="brandMemoryInput" rows="2" placeholder="ឧទាហរណ៍៖ ខ្ញុំជាម្ចាស់ហាងលក់គ្រឿងសម្អាង ឬម្ចាស់ឆានែល YouTube អប់រំ..." class="w-full p-2.5 rounded-xl input-bg text-xs text-white outline-none"></textarea>
-        <button onclick="saveBrandMemory()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">💾 រក្សាទុក Brand Memory</button>
+        <h3 class="font-bold text-amber-300 text-sm">🏢 Brand Memory</h3>
+        <textarea id="brandMemoryInput" rows="2" placeholder="ព័ត៌មានអាជីវកម្ម ឬឆានែលរបស់អ្នក..." class="w-full p-2.5 rounded-xl input-bg text-xs text-white outline-none"></textarea>
+        <button onclick="saveBrandMemory()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">💾 រក្សាទុក</button>
       </div>
 
-      <!-- Themes, Font Size & App PIN Lock (#14, #16) -->
       <div class="card-bg rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-emerald-300 text-sm">🎨 ពណ៌កម្មវិធី ទំហំអក្សរ និងសោសុវត្ថិភាព</h3>
+        <h3 class="font-bold text-emerald-300 text-sm">🎨 ពណ៌ ទំហំអក្សរ និងសោ PIN</h3>
         <div class="flex flex-wrap gap-2 text-xs">
-          <button onclick="setAppTheme('navy')" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-cyan-500/40">🌊 Dark Navy</button>
-          <button onclick="setAppTheme('black')" class="px-3 py-1.5 rounded-xl bg-black border border-slate-700">🌑 Midnight Black</button>
+          <button onclick="setAppTheme('navy')" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-cyan-500/40">🌊 Navy</button>
+          <button onclick="setAppTheme('black')" class="px-3 py-1.5 rounded-xl bg-black border border-slate-700">🌑 Black</button>
           <button onclick="setAppTheme('emerald')" class="px-3 py-1.5 rounded-xl bg-emerald-950 border border-emerald-500/40">🌲 Emerald</button>
         </div>
         <div class="flex items-center gap-2 text-xs">
@@ -328,230 +224,145 @@
           <button onclick="setFontSize(16)" class="px-2.5 py-1 rounded-lg input-bg">មធ្យម</button>
           <button onclick="setFontSize(18)" class="px-2.5 py-1 rounded-lg input-bg">ធំ</button>
         </div>
-        <div class="flex items-center gap-2 text-xs pt-1">
-          <input id="setAppPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="ដាក់លេខ PIN ៤ ខ្ទង់ចាក់សោ App" class="flex-1 px-3 py-2 rounded-xl input-bg text-white" />
+        <div class="flex items-center gap-2 text-xs">
+          <input id="setAppPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="លេខ PIN ៤ ខ្ទង់" class="flex-1 px-3 py-2 rounded-xl input-bg text-white" />
           <button onclick="saveAppPinLock()" class="px-3 py-2 rounded-xl bg-cyan-600 font-bold">ចាក់សោ</button>
           <button onclick="clearAppPinLock()" class="px-3 py-2 rounded-xl bg-slate-700">ដោះចោល</button>
         </div>
       </div>
 
-      <!-- Saved Favorites Vault (#10, #30) -->
       <div class="card-bg rounded-2xl p-4 space-y-2">
-        <h3 class="font-bold text-purple-300 text-sm">⭐ ចម្លើយ និងស្នាដៃដែលបានរក្សាទុក (Offline Vault)</h3>
+        <h3 class="font-bold text-purple-300 text-sm">⭐ Offline Vault</h3>
         <div id="favoritesList" class="space-y-2 text-xs"></div>
       </div>
     </section>
   </main>
 
-  <!-- ====================================================================== -->
-  <!-- VIP UPGRADE & AUTOMATIC KHQR PAYMENT MODAL                             -->
-  <!-- ====================================================================== -->
+  <!-- VIP MODAL -->
   <div id="vipModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/80 backdrop-blur-sm overflow-y-auto">
     <div class="card-bg rounded-3xl w-full max-w-lg p-5 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold text-amber-400">👑 ដំឡើងកញ្ចប់ VIP (Auto KHQR)</h2>
         <button onclick="closeVipModal()" class="p-1.5 rounded-lg input-bg text-slate-300">✕</button>
       </div>
-
-      <!-- Plan Cards -->
       <div id="vipPlansGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-
-      <!-- Coupon & Gift Code -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        <div class="flex gap-1.5">
-          <input id="couponCodeInput" placeholder="កូដបញ្ចុះតម្លៃ (Coupon)" class="flex-1 px-2.5 py-2 rounded-xl input-bg uppercase text-white" />
-          <button onclick="applyPromoCoupon()" class="px-3 py-2 rounded-xl bg-cyan-600 font-bold">ប្រើ</button>
-        </div>
-        <div class="flex gap-1.5">
-          <input id="giftCodeInput" placeholder="បញ្ចូលកូដ VIP / កាដូ" class="flex-1 px-2.5 py-2 rounded-xl input-bg uppercase text-white" />
-          <button onclick="redeemGiftCode()" class="px-3 py-2 rounded-xl bg-emerald-600 font-bold">បញ្ចូល</button>
-        </div>
+        <div class="flex gap-1.5"><input id="couponCodeInput" placeholder="Coupon" class="flex-1 px-2.5 py-2 rounded-xl input-bg uppercase text-white" /><button onclick="applyPromoCoupon()" class="px-3 py-2 rounded-xl bg-cyan-600 font-bold">ប្រើ</button></div>
+        <div class="flex gap-1.5"><input id="giftCodeInput" placeholder="កូដ VIP / កាដូ" class="flex-1 px-2.5 py-2 rounded-xl input-bg uppercase text-white" /><button onclick="redeemGiftCode()" class="px-3 py-2 rounded-xl bg-emerald-600 font-bold">បញ្ចូល</button></div>
       </div>
-
-      <!-- KHQR Checkout Box -->
       <div id="khqrCheckoutBox" class="hidden p-4 rounded-2xl bg-slate-950 border border-cyan-500/40 text-center space-y-3">
-        <div class="text-xs text-cyan-300 font-bold">ស្កេន KHQR ខាងក្រោមដើម្បីទូទាត់ (ប្រព័ន្ធបើក VIP ស្វ័យប្រវត្តិ)</div>
-        <div class="bg-white p-3 rounded-2xl inline-block mx-auto">
-          <img id="khqrImage" src="" alt="KHQR" class="w-52 h-52 object-contain mx-auto" />
-        </div>
-        <div class="text-sm font-bold text-amber-400">ទឹកប្រាក់ត្រូវបង់៖ $<span id="khqrAmountText">0.00</span></div>
-        <div class="text-xs text-slate-400">លេខវិក្កយបត្រ៖ <span id="khqrOrderIdText" class="code-font text-white">ORD-...</span></div>
-        <div id="khqrStatusBadge" class="text-xs py-1.5 px-3 rounded-full bg-amber-500/20 text-amber-300 inline-block animate-pulse">
-          ⏳ កំពុងរង់ចាំការស្កេនបង់ប្រាក់...
-        </div>
-        <div>
-          <button onclick="verifyKhqrNow()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">🔄 ពិនិត្យការបង់ប្រាក់ឥឡូវនេះ</button>
-        </div>
+        <div class="text-xs text-cyan-300 font-bold">ស្កេន KHQR ដើម្បីទូទាត់ (បើក VIP ស្វ័យប្រវត្តិ)</div>
+        <div class="bg-white p-3 rounded-2xl inline-block mx-auto"><img id="khqrImage" src="" alt="KHQR" class="w-52 h-52 object-contain mx-auto" /></div>
+        <div class="text-sm font-bold text-amber-400">ទឹកប្រាក់៖ $<span id="khqrAmountText">0.00</span></div>
+        <div class="text-xs text-slate-400">វិក្កយបត្រ៖ <span id="khqrOrderIdText" class="code-font text-white">ORD-...</span></div>
+        <div id="khqrStatusBadge" class="text-xs py-1.5 px-3 rounded-full bg-amber-500/20 text-amber-300 inline-block animate-pulse">⏳ កំពុងរង់ចាំការស្កេនបង់ប្រាក់...</div>
+        <div><button onclick="verifyKhqrNow()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">🔄 ពិនិត្យឥឡូវនេះ</button></div>
       </div>
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- LIVE CODE PREVIEW MODAL (Feature #13)                                  -->
-  <!-- ====================================================================== -->
+  <!-- CODE PREVIEW MODAL -->
   <div id="codePreviewModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950">
     <div class="p-3 card-bg flex items-center justify-between">
-      <span class="font-bold text-sm text-cyan-400">🌐 Live Web Preview</span>
-      <button onclick="closeCodePreview()" class="px-3 py-1.5 rounded-xl bg-red-500/20 text-red-300 text-xs font-bold">បិទ Preview ✕</button>
+      <span class="font-bold text-sm text-cyan-400">⚡ Artifact Live Preview</span>
+      <button onclick="closeCodePreview()" class="px-3 py-1.5 rounded-xl bg-red-500/20 text-red-300 text-xs font-bold">បិទ ✕</button>
     </div>
     <iframe id="codePreviewFrame" class="flex-1 w-full bg-white border-0"></iframe>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- PROMPT LIBRARY MODAL (Feature #15)                                     -->
-  <!-- ====================================================================== -->
+  <!-- PROMPT LIBRARY MODAL -->
   <div id="promptLibModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/80">
     <div class="card-bg rounded-3xl w-full max-w-md p-4 space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-amber-300">📚 ឃ្លាំងពាក្យបញ្ជា (Prompt Library)</h3>
+        <h3 class="font-bold text-amber-300">📚 ឃ្លាំង Prompt</h3>
         <button onclick="document.getElementById('promptLibModal').classList.add('hidden')" class="text-slate-400">✕</button>
       </div>
       <div class="flex gap-2">
-        <input id="newPromptText" placeholder="បន្ថែម Prompt ប្រើញឹកញាប់..." class="flex-1 px-3 py-2 rounded-xl input-bg text-xs text-white" />
+        <input id="newPromptText" placeholder="បន្ថែម Prompt..." class="flex-1 px-3 py-2 rounded-xl input-bg text-xs text-white" />
         <button onclick="addCustomPrompt()" class="px-3 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">+ បន្ថែម</button>
       </div>
       <div id="promptLibList" class="space-y-2 text-xs"></div>
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- OWNER ADMIN DASHBOARD MODAL                                            -->
-  <!-- ====================================================================== -->
+  <!-- ADMIN MODAL -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/85 backdrop-blur-sm overflow-y-auto">
     <div class="card-bg rounded-3xl w-full max-w-2xl p-5 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold text-amber-400">🛡️ Owner Admin Dashboard</h2>
         <button onclick="closeAdminModal()" class="p-1.5 rounded-lg input-bg text-slate-300">✕</button>
       </div>
-
-      <!-- Admin Login Box -->
       <div id="adminLoginBox" class="space-y-3 py-4">
-        <p class="text-xs text-slate-400">បញ្ចូលលេខសម្ងាត់ <code class="text-cyan-300">ADMIN_PASSWORD</code> ដែលអ្នកបានកំណត់ក្នុង Cloudflare៖</p>
         <input id="adminPassInput" type="password" placeholder="បញ្ចូល Admin Password..." class="w-full px-3 py-2.5 rounded-xl input-bg text-white outline-none" />
-        <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold">ចូលគ្រប់គ្រងប្រព័ន្ធ</button>
+        <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold">ចូលគ្រប់គ្រង</button>
       </div>
-
-      <!-- Admin Content Box -->
       <div id="adminContentBox" class="hidden space-y-4">
-        <!-- Stats Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-          <div class="p-3 rounded-2xl input-bg">
-            <div class="text-[11px] text-slate-400">ចំណូលសរុប</div>
-            <div class="text-lg font-bold text-emerald-400">$<span id="admRev">0.00</span></div>
-          </div>
-          <div class="p-3 rounded-2xl input-bg">
-            <div class="text-[11px] text-slate-400">វិក្កយបត្របង់រួច</div>
-            <div id="admOrders" class="text-lg font-bold text-amber-400">0</div>
-          </div>
-          <div class="p-3 rounded-2xl input-bg">
-            <div class="text-[11px] text-slate-400">អ្នកប្រើសរុប</div>
-            <div id="admUsers" class="text-lg font-bold text-cyan-400">0</div>
-          </div>
-          <div class="p-3 rounded-2xl input-bg">
-            <div class="text-[11px] text-slate-400">សមាជិក VIP</div>
-            <div id="admVips" class="text-lg font-bold text-purple-400">0</div>
-          </div>
+          <div class="p-3 rounded-2xl input-bg"><div class="text-[11px] text-slate-400">ចំណូលសរុប</div><div class="text-lg font-bold text-emerald-400">$<span id="admRev">0.00</span></div></div>
+          <div class="p-3 rounded-2xl input-bg"><div class="text-[11px] text-slate-400">បង់រួច</div><div id="admOrders" class="text-lg font-bold text-amber-400">0</div></div>
+          <div class="p-3 rounded-2xl input-bg"><div class="text-[11px] text-slate-400">អ្នកប្រើ</div><div id="admUsers" class="text-lg font-bold text-cyan-400">0</div></div>
+          <div class="p-3 rounded-2xl input-bg"><div class="text-[11px] text-slate-400">VIP</div><div id="admVips" class="text-lg font-bold text-purple-400">0</div></div>
         </div>
-
-        <!-- Admin Sub-Tabs -->
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs">
           <button onclick="switchAdminTab('users')" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold">👥 អតិថិជន</button>
-          <button onclick="switchAdminTab('codes')" class="px-3 py-1.5 rounded-xl input-bg text-slate-200">🎟️ បង្កើតកូដ VIP / Coupon</button>
-          <button onclick="switchAdminTab('settings')" class="px-3 py-1.5 rounded-xl input-bg text-slate-200">⚙️ កំណត់តម្លៃ & KHQR/Telegram</button>
+          <button onclick="switchAdminTab('codes')" class="px-3 py-1.5 rounded-xl input-bg text-slate-200">🎟️ កូដ VIP / Coupon</button>
+          <button onclick="switchAdminTab('settings')" class="px-3 py-1.5 rounded-xl input-bg text-slate-200">⚙️ ការកំណត់</button>
         </div>
-
-        <!-- Admin Tab: Users -->
         <div id="admTab-users" class="space-y-2 max-h-72 overflow-y-auto"></div>
-
-        <!-- Admin Tab: Generate Codes & Coupons -->
         <div id="admTab-codes" class="hidden space-y-3 text-xs">
           <div class="p-3 rounded-2xl input-bg space-y-2">
-            <div class="font-bold text-amber-300">🎁 បង្កើតកូដបញ្ចូល VIP ឬក្រេឌីត</div>
+            <div class="font-bold text-amber-300">🎁 បង្កើតកូដ VIP / ក្រេឌីត</div>
             <div class="grid grid-cols-2 gap-2">
-              <select id="admGiftPlan" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white">
-                <option value="credits_only">បន្ថែមតែក្រេឌីត</option>
-                <option value="starter">កញ្ចប់ VIP Starter</option>
-                <option value="pro">កញ្ចប់ VIP Pro</option>
-                <option value="ultimate">កញ្ចប់ VIP Ultimate</option>
-              </select>
-              <input id="admGiftCredits" type="number" value="500" placeholder="ចំនួនក្រេឌីត" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white" />
+              <select id="admGiftPlan" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white"><option value="credits_only">បន្ថែមក្រេឌីត</option><option value="starter">VIP Starter</option><option value="pro">VIP Pro</option><option value="ultimate">VIP Ultimate</option></select>
+              <input id="admGiftCredits" type="number" value="500" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white" />
             </div>
-            <button onclick="adminCreateCode('gift')" class="w-full py-2 rounded-xl bg-emerald-600 font-bold">បង្កើតកូដ VIP / កាដូ</button>
+            <button onclick="adminCreateCode('gift')" class="w-full py-2 rounded-xl bg-emerald-600 font-bold">បង្កើតកូដ</button>
           </div>
-
           <div class="p-3 rounded-2xl input-bg space-y-2">
-            <div class="font-bold text-cyan-300">🏷️ បង្កើតកូដបញ្ចុះតម្លៃ (Promo Coupon)</div>
+            <div class="font-bold text-cyan-300">🏷️ បង្កើត Coupon</div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="admCouponName" placeholder="ឈ្មោះកូដ (ឧ. KHMER50)" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white uppercase" />
-              <input id="admCouponPercent" type="number" value="20" placeholder="% បញ្ចុះតម្លៃ" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white" />
+              <input id="admCouponName" placeholder="KHMER50" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white uppercase" />
+              <input id="admCouponPercent" type="number" value="20" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white" />
             </div>
-            <button onclick="adminCreateCode('coupon')" class="w-full py-2 rounded-xl bg-cyan-600 font-bold">បង្កើតកូដបញ្ចុះតម្លៃ</button>
+            <button onclick="adminCreateCode('coupon')" class="w-full py-2 rounded-xl bg-cyan-600 font-bold">បង្កើត Coupon</button>
           </div>
           <div id="admGeneratedCodeResult" class="p-3 rounded-xl bg-slate-950 text-emerald-300 font-bold hidden"></div>
         </div>
-
-        <!-- Admin Tab: System Settings -->
         <div id="admTab-settings" class="hidden space-y-2.5 text-xs">
-          <div>
-            <label class="text-slate-400">សារប្រកាសព័ត៌មានខាងលើកម្មវិធី</label>
-            <input id="cfgAnnouncement" class="w-full px-3 py-2 rounded-xl input-bg text-white mt-1" />
-          </div>
+          <input id="cfgAnnouncement" placeholder="សារប្រកាស..." class="w-full px-3 py-2 rounded-xl input-bg text-white" />
           <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="text-slate-400">Starter ($)</label>
-              <input id="cfgPriceStarter" type="number" step="0.01" class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
-            <div>
-              <label class="text-slate-400">Pro ($)</label>
-              <input id="cfgPricePro" type="number" step="0.01" class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
-            <div>
-              <label class="text-slate-400">Ultimate ($)</label>
-              <input id="cfgPriceUltimate" type="number" step="0.01" class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
+            <input id="cfgPriceStarter" type="number" step="0.01" placeholder="Starter $" class="px-2.5 py-2 rounded-xl input-bg text-white" />
+            <input id="cfgPricePro" type="number" step="0.01" placeholder="Pro $" class="px-2.5 py-2 rounded-xl input-bg text-white" />
+            <input id="cfgPriceUltimate" type="number" step="0.01" placeholder="Ultimate $" class="px-2.5 py-2 rounded-xl input-bg text-white" />
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-slate-400">Bakong Account ID</label>
-              <input id="cfgBakongId" placeholder="yourname@aclb" class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
-            <div>
-              <label class="text-slate-400">Bakong Open API Token</label>
-              <input id="cfgBakongToken" type="password" placeholder="Token ពី NBC Bakong" class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
+            <input id="cfgBakongId" placeholder="Bakong ID" class="px-2.5 py-2 rounded-xl input-bg text-white" />
+            <input id="cfgBakongToken" type="password" placeholder="Bakong Token" class="px-2.5 py-2 rounded-xl input-bg text-white" />
           </div>
-          <div>
-            <label class="text-slate-400">Manual QR Image URL (ជម្រើសបន្ថែម បើចង់ប្រើរូប QR ផ្ទាល់ខ្លួន)</label>
-            <input id="cfgManualQr" placeholder="https://..." class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-          </div>
+          <input id="cfgManualQr" placeholder="Manual QR URL" class="w-full px-2.5 py-2 rounded-xl input-bg text-white" />
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-slate-400">Telegram Bot Token (ដំណឹងលក់ដាច់)</label>
-              <input id="cfgTgToken" placeholder="123456:ABC..." class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
-            <div>
-              <label class="text-slate-400">Telegram Chat ID</label>
-              <input id="cfgTgChatId" placeholder="987654321" class="w-full px-2.5 py-2 rounded-xl input-bg text-white mt-1" />
-            </div>
+            <input id="cfgTgToken" placeholder="Telegram Bot Token" class="px-2.5 py-2 rounded-xl input-bg text-white" />
+            <input id="cfgTgChatId" placeholder="Telegram Chat ID" class="px-2.5 py-2 rounded-xl input-bg text-white" />
           </div>
-          <button onclick="saveAdminConfig()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold">💾 រក្សាទុកការកំណត់ទាំងអស់</button>
+          <button onclick="saveAdminConfig()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold">💾 រក្សាទុក</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
   <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 border border-cyan-400/50 text-xs font-semibold text-white shadow-xl"></div>
 
   <script>
-    // ========================================================================
-    // PHEA AI ULTIMATE - FRONTEND ENGINE (30 FEATURES + MARKDOWN + KHQR + ADMIN)
-    // ========================================================================
     const API_BASE = "https://phea-ai-server.huyday172.workers.dev";
+    let activeChatMode = "auto";
+    const MODE_PROMPTS = {
+      think: "DEEP THINKING MODE (Gemini Pro Style): Analyze the problem deeply step-by-step, verify edge cases, and provide an expert, comprehensive, well-structured answer.",
+      artifact: "ARTIFACT STUDIO MODE (Claude Style): Whenever asked to build a UI, app, game, chart, or SVG logo, output ONE complete, self-contained, runnable ```html code block with Tailwind CSS so the user can click Preview immediately.",
+      grok: "GROK MODE: Be witty, bold, blunt, humorous, and entertaining—no boring robotic disclaimers. Use live Google Search for current events and trending info."
+    };
 
     let state = {
-      user: null,
-      config: null,
+      user: null, config: null,
       sessions: JSON.parse(localStorage.getItem("phea_sessions") || "[]"),
       activeSessionId: localStorage.getItem("phea_active_session") || "",
       favorites: JSON.parse(localStorage.getItem("phea_favorites") || "[]"),
@@ -563,101 +374,71 @@
       ])),
       brandMemory: localStorage.getItem("phea_brand_memory") || "",
       lang: localStorage.getItem("phea_lang") || "km",
-      attachedImage: null,
-      selectedCoupon: "",
-      activeOrderId: "",
-      verifyTimer: null,
+      attachedImage: null, selectedCoupon: "", activeOrderId: "", verifyTimer: null,
       adminPass: sessionStorage.getItem("phea_admin_pass") || ""
     };
 
     function showToast(msg) {
       const box = document.getElementById("toastBox");
-      box.textContent = msg;
-      box.classList.remove("hidden");
-      clearTimeout(box._t);
-      box._t = setTimeout(() => box.classList.add("hidden"), 3500);
+      box.textContent = msg; box.classList.remove("hidden");
+      clearTimeout(box._t); box._t = setTimeout(() => box.classList.add("hidden"), 3500);
     }
 
     async function apiCall(endpoint, payload = null, adminPass = "") {
-      const opts = {
-        method: payload ? "POST" : "GET",
-        headers: { "Content-Type": "application/json" }
-      };
+      const opts = { method: payload ? "POST" : "GET", headers: { "Content-Type": "application/json" } };
       if (adminPass) opts.headers["X-Admin-Password"] = adminPass;
       if (payload) opts.body = JSON.stringify(payload);
       const res = await fetch(API_BASE + endpoint, opts);
       const data = await res.json();
-      if (!res.ok) {
-        const err = new Error(data.error || "មានបញ្ហាក្នុងការភ្ជាប់ម៉ាស៊ីនមេ");
-        err.data = data;
-        throw err;
-      }
+      if (!res.ok) { const err = new Error(data.error || "មានបញ្ហាភ្ជាប់ Server"); err.data = data; throw err; }
       return data;
     }
 
-    // ------------------------------------------------------------------------
-    // INITIALIZATION & PIN LOCK
-    // ------------------------------------------------------------------------
-    async function initApp() {
-      const savedTheme = localStorage.getItem("phea_theme") || "navy";
-      setAppTheme(savedTheme, false);
-      const savedFont = localStorage.getItem("phea_font") || "16";
-      setFontSize(Number(savedFont), false);
+    function setChatMode(mode) {
+      activeChatMode = mode;
+      ["auto", "image", "think", "artifact", "grok"].forEach((m) => {
+        const btn = document.getElementById("modeBtn-" + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-200 shrink-0";
+      });
+      const names = { auto: "✨ Auto", image: "🎨 គូររូបក្នុងឆាត", think: "🧠 Deep Think", artifact: "⚡ Artifact Studio", grok: "🔥 Grok Mode" };
+      showToast("បានបើក៖ " + names[mode]);
+    }
 
-      const appPin = localStorage.getItem("phea_app_pin");
-      if (appPin) {
+    async function initApp() {
+      setAppTheme(localStorage.getItem("phea_theme") || "navy", false);
+      setFontSize(Number(localStorage.getItem("phea_font") || "16"), false);
+      if (localStorage.getItem("phea_app_pin")) {
         document.getElementById("pinLockScreen").classList.remove("hidden");
         document.getElementById("pinLockScreen").classList.add("flex");
       }
-
       document.getElementById("brandMemoryInput").value = state.brandMemory;
-
-      if (!state.sessions.length) {
-        startNewChat(false);
-      } else {
-        if (!state.activeSessionId) state.activeSessionId = state.sessions[0].id;
-        renderSessions();
-        renderMessages();
-      }
-      renderFavorites();
-      openStudioTool("imageGen");
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const refCode = urlParams.get("ref") || "";
-      const savedAccountId = localStorage.getItem("phea_account_id") || "";
-
+      if (!state.sessions.length) startNewChat(false);
+      else { if (!state.activeSessionId) state.activeSessionId = state.sessions[0].id; renderSessions(); renderMessages(); }
+      renderFavorites(); openStudioTool("imageGen");
+      const refCode = new URLSearchParams(window.location.search).get("ref") || "";
       try {
-        const res = await apiCall("/api/user/sync", { accountId: savedAccountId, refCode });
-        state.user = res.user;
-        state.config = res.config;
+        const res = await apiCall("/api/user/sync", { accountId: localStorage.getItem("phea_account_id") || "", refCode });
+        state.user = res.user; state.config = res.config;
         localStorage.setItem("phea_account_id", res.user.accountId);
         updateUserUI();
-      } catch (e) {
-        showToast("⚠️ មិនអាចភ្ជាប់ Server បានទេ សូមពិនិត្យអ៊ីនធឺណិត");
-      }
+      } catch (e) { showToast("⚠️ មិនអាចភ្ជាប់ Server បានទេ"); }
     }
 
     function updateUserUI() {
       if (!state.user) return;
       const u = state.user;
-      document.getElementById("userCreditsDisplay").textContent =
-        u.plan === "ultimate" ? "∞ Unlimited" : u.credits;
+      document.getElementById("userCreditsDisplay").textContent = u.plan === "ultimate" ? "∞ Unlimited" : u.credits;
       document.getElementById("userIdDisplay").textContent = u.accountId;
       document.getElementById("vaultAccountId").textContent = u.accountId;
       document.getElementById("vaultAccountPin").textContent = u.pin || "••••";
-
-      const badge = document.getElementById("userPlanBadge");
-      const label = document.getElementById("vaultPlanLabel");
-      const planText = (u.plan || "free").toUpperCase();
+      const badge = document.getElementById("userPlanBadge"), planText = (u.plan || "free").toUpperCase();
       badge.textContent = planText;
-      label.textContent = planText + " PLAN";
-      if (u.plan !== "free") {
-        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950";
-      }
-
-      const baseUrl = window.location.origin + window.location.pathname;
-      document.getElementById("referralLinkInput").value = `${baseUrl}?ref=${u.accountId}`;
-
+      document.getElementById("vaultPlanLabel").textContent = planText + " PLAN";
+      if (u.plan !== "free") badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950";
+      document.getElementById("referralLinkInput").value = `${window.location.origin + window.location.pathname}?ref=${u.accountId}`;
       if (state.config) {
         document.getElementById("headerAppName").textContent = state.config.appName || "PHEA AI ULTIMATE";
         document.getElementById("announcementBar").textContent = state.config.announcement || "";
@@ -665,143 +446,77 @@
     }
 
     function unlockAppWithPin() {
-      const entered = document.getElementById("pinUnlockInput").value.trim();
-      const saved = localStorage.getItem("phea_app_pin");
-      if (entered === saved) {
+      if (document.getElementById("pinUnlockInput").value.trim() === localStorage.getItem("phea_app_pin")) {
         document.getElementById("pinLockScreen").classList.add("hidden");
         document.getElementById("pinLockScreen").classList.remove("flex");
-      } else {
-        showToast("❌ លេខកូដ PIN មិនត្រឹមត្រូវទេ!");
-      }
+      } else showToast("❌ PIN មិនត្រឹមត្រូវ!");
     }
-
     function saveAppPinLock() {
       const pin = document.getElementById("setAppPinInput").value.trim();
-      if (!/^\d{4}$/.test(pin)) return showToast("សូមដាក់លេខ ៤ ខ្ទង់ (ឧ. 1234)");
-      localStorage.setItem("phea_app_pin", pin);
-      showToast("🔒 បានចាក់សោកម្មវិធីដោយជោគជ័យ!");
+      if (!/^\d{4}$/.test(pin)) return showToast("សូមដាក់លេខ ៤ ខ្ទង់");
+      localStorage.setItem("phea_app_pin", pin); showToast("🔒 បានចាក់សោ!");
     }
+    function clearAppPinLock() { localStorage.removeItem("phea_app_pin"); showToast("🔓 បានដោះសោ!"); }
 
-    function clearAppPinLock() {
-      localStorage.removeItem("phea_app_pin");
-      showToast("🔓 បានដោះសោកម្មវិធីរួចរាល់!");
-    }
-
-    // ------------------------------------------------------------------------
-    // NAVIGATION & THEME HELPERS
-    // ------------------------------------------------------------------------
     function switchMainTab(tab) {
       ["chat", "studio", "vault"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (t === tab) {
-          btn.className = "tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0";
-        } else {
-          btn.className = "tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-300 shrink-0";
-        }
+        document.getElementById(`tabBtn-${t}`).className = t === tab
+          ? "tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0"
+          : "tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-300 shrink-0";
       });
     }
-
-    function toggleSidebar() {
-      document.getElementById("historyDrawer").classList.toggle("hidden");
-    }
-
+    function toggleSidebar() { document.getElementById("historyDrawer").classList.toggle("hidden"); }
     function setAppTheme(theme, notify = true) {
       document.body.classList.remove("theme-black", "theme-emerald");
       if (theme === "black") document.body.classList.add("theme-black");
       if (theme === "emerald") document.body.classList.add("theme-emerald");
       localStorage.setItem("phea_theme", theme);
-      if (notify) showToast("🎨 បានប្ដូរពណ៌កម្មវិធីរួចរាល់!");
+      if (notify) showToast("🎨 បានប្ដូរពណ៌!");
     }
-
     function setFontSize(px, notify = true) {
       document.documentElement.style.setProperty("--font-scale", px + "px");
       localStorage.setItem("phea_font", String(px));
       if (notify) showToast("🔤 បានប្ដូរទំហំអក្សរ!");
     }
-
     function toggleLanguage() {
-      state.lang = state.lang === "km" ? "en" : "km";
-      localStorage.setItem("phea_lang", state.lang);
-      showToast(state.lang === "km" ? "🇰🇭 ប្ដូរទៅភាសាខ្មែរ" : "🇺🇸 Switched to English");
+      state.lang = state.lang === "km" ? "en" : "km"; localStorage.setItem("phea_lang", state.lang);
+      showToast(state.lang === "km" ? "🇰🇭 ភាសាខ្មែរ" : "🇺🇸 English");
     }
 
-    // ------------------------------------------------------------------------
-    // CHAT SESSIONS, VISION, VOICE MIC & LIVE PREVIEW
-    // ------------------------------------------------------------------------
     function getActiveSession() {
       let s = state.sessions.find((x) => x.id === state.activeSessionId);
-      if (!s) {
-        s = { id: "S_" + Date.now(), title: "ការជជែកថ្មី", messages: [] };
-        state.sessions.unshift(s);
-        state.activeSessionId = s.id;
-      }
+      if (!s) { s = { id: "S_" + Date.now(), title: "ការជជែកថ្មី", messages: [] }; state.sessions.unshift(s); state.activeSessionId = s.id; }
       return s;
     }
-
     function saveSessions() {
       localStorage.setItem("phea_sessions", JSON.stringify(state.sessions.slice(0, 30)));
       localStorage.setItem("phea_active_session", state.activeSessionId);
     }
-
     function startNewChat(render = true) {
       const s = { id: "S_" + Date.now(), title: "ការជជែកថ្មី", messages: [] };
-      state.sessions.unshift(s);
-      state.activeSessionId = s.id;
-      saveSessions();
-      if (render) {
-        renderSessions();
-        renderMessages();
-        document.getElementById("historyDrawer").classList.add("hidden");
-      }
+      state.sessions.unshift(s); state.activeSessionId = s.id; saveSessions();
+      if (render) { renderSessions(); renderMessages(); document.getElementById("historyDrawer").classList.add("hidden"); }
     }
-
     function renderSessions() {
-      const list = document.getElementById("chatSessionList");
-      list.innerHTML = state.sessions
-        .map(
-          (s) => `
-        <div onclick="selectSession('${s.id}')" class="p-2.5 rounded-xl cursor-pointer text-xs truncate ${
-            s.id === state.activeSessionId ? "bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 font-bold" : "input-bg text-slate-300"
-          }">
-          💬 ${escapeHtml(s.title)}
-        </div>`
-        )
-        .join("");
+      document.getElementById("chatSessionList").innerHTML = state.sessions.map((s) =>
+        `<div onclick="selectSession('${s.id}')" class="p-2.5 rounded-xl cursor-pointer text-xs truncate ${s.id === state.activeSessionId ? "bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 font-bold" : "input-bg text-slate-300"}">💬 ${escapeHtml(s.title)}</div>`
+      ).join("");
     }
-
-    function selectSession(id) {
-      state.activeSessionId = id;
-      saveSessions();
-      renderSessions();
-      renderMessages();
-      toggleSidebar();
-    }
-
-    function onRoleChange() {
-      const val = document.getElementById("aiRoleSelect").value;
-      document.getElementById("customRoleBox").classList.toggle("hidden", val !== "CUSTOM");
-    }
+    function selectSession(id) { state.activeSessionId = id; saveSessions(); renderSessions(); renderMessages(); toggleSidebar(); }
+    function onRoleChange() { document.getElementById("customRoleBox").classList.toggle("hidden", document.getElementById("aiRoleSelect").value !== "CUSTOM"); }
 
     function handleVisionImageSelect(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = (ev) => {
         const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const maxW = 1024;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+        img.onload = () => {
+          const canvas = document.createElement("canvas"), scale = Math.min(1, 1024 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-          state.attachedImage = {
-            base64: dataUrl.split(",")[1],
-            mimeType: "image/jpeg",
-            previewUrl: dataUrl
-          };
+          state.attachedImage = { base64: dataUrl.split(",")[1], mimeType: "image/jpeg", previewUrl: dataUrl };
           document.getElementById("attachedImageThumb").src = dataUrl;
           document.getElementById("imagePreviewBar").classList.remove("hidden");
         };
@@ -809,800 +524,308 @@
       };
       reader.readAsDataURL(file);
     }
-
-    function clearAttachedImage() {
-      state.attachedImage = null;
-      document.getElementById("visionFileInput").value = "";
-      document.getElementById("imagePreviewBar").classList.add("hidden");
-    }
+    function clearAttachedImage() { state.attachedImage = null; document.getElementById("visionFileInput").value = ""; document.getElementById("imagePreviewBar").classList.add("hidden"); }
 
     function toggleVoiceInput() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return showToast("កម្មវិធីរុករកនេះមិនគាំទ្រការនិយាយផ្ទាល់ទេ");
-      const rec = new SpeechRec();
-      rec.lang = state.lang === "km" ? "km-KH" : "en-US";
-      const btn = document.getElementById("micBtn");
-      btn.classList.add("bg-red-500", "text-white");
-      showToast("🎙️ សូមនិយាយឥឡូវនេះ...");
-      rec.onresult = (e) => {
-        const text = e.results[0][0].transcript;
-        const input = document.getElementById("chatInput");
-        input.value = (input.value ? input.value + " " : "") + text;
-      };
+      if (!SpeechRec) return showToast("មិនគាំទ្រការនិយាយផ្ទាល់");
+      const rec = new SpeechRec(); rec.lang = state.lang === "km" ? "km-KH" : "en-US";
+      const btn = document.getElementById("micBtn"); btn.classList.add("bg-red-500", "text-white");
+      showToast("🎙️ សូមនិយាយ...");
+      rec.onresult = (e) => { const inp = document.getElementById("chatInput"); inp.value = (inp.value ? inp.value + " " : "") + e.results[0][0].transcript; };
       rec.onend = () => btn.classList.remove("bg-red-500", "text-white");
       rec.start();
     }
 
     async function sendChatMessage() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
+      const input = document.getElementById("chatInput"), text = input.value.trim();
       if (!text && !state.attachedImage) return;
-
       const session = getActiveSession();
-      if (session.messages.length === 0 && text) {
-        session.title = text.slice(0, 32);
-      }
-
-      const userMsg = {
-        role: "user",
-        text,
-        imagePreview: state.attachedImage ? state.attachedImage.previewUrl : ""
-      };
-      session.messages.push(userMsg);
-      const imgPayload = state.attachedImage;
-      input.value = "";
-      clearAttachedImage();
-      renderMessages();
+      if (session.messages.length === 0 && text) session.title = text.slice(0, 32);
+      session.messages.push({ role: "user", text, imagePreview: state.attachedImage ? state.attachedImage.previewUrl : "" });
+      const imgPayload = state.attachedImage; input.value = ""; clearAttachedImage(); renderMessages();
 
       const sendBtn = document.getElementById("sendBtn");
-      sendBtn.disabled = true;
-      sendBtn.textContent = "⏳...";
+      sendBtn.disabled = true; sendBtn.textContent = "⏳...";
 
-      const roleSel = document.getElementById("aiRoleSelect").value;
-      const systemRole =
-        roleSel === "CUSTOM" ? document.getElementById("customRoleInput").value.trim() : roleSel;
-
-      const history = session.messages.slice(-10, -1).map((m) => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: m.text || "រូបភាព" }]
-      }));
+      const isImageReq = !imgPayload && (activeChatMode === "image" || (activeChatMode === "auto" && /^(គូររូប|បង្កើតរូប|design logo|draw |generate image)/i.test(text)));
 
       try {
-        const res = await apiCall("/api/ai/chat", {
-          accountId: state.user?.accountId || "",
-          message: text,
-          history,
-          systemRole,
-          brandMemory: state.brandMemory,
-          lang: state.lang,
-          imageBase64: imgPayload ? imgPayload.base64 : "",
-          imageMimeType: imgPayload ? imgPayload.mimeType : ""
-        });
-        state.user = res.user;
-        updateUserUI();
-        session.messages.push({ role: "ai", text: res.reply });
+        if (isImageReq) {
+          const res = await apiCall("/api/ai/image", { accountId: state.user?.accountId || "", prompt: text, aspectRatio: "1:1" });
+          state.user = res.user; updateUserUI();
+          session.messages.push({ role: "ai", text: "🎨 រូបភាពរបស់អ្នករួចរាល់ហើយ!", imageUrl: res.imageUrl });
+        } else {
+          const roleSel = document.getElementById("aiRoleSelect").value;
+          const baseRole = roleSel === "CUSTOM" ? document.getElementById("customRoleInput").value.trim() : roleSel;
+          const systemRole = [MODE_PROMPTS[activeChatMode] || "", baseRole].filter(Boolean).join("\n\n");
+          const history = session.messages.slice(-10, -1).map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text || "រូបភាព" }] }));
+          const res = await apiCall("/api/ai/chat", {
+            accountId: state.user?.accountId || "", message: text, history, systemRole,
+            brandMemory: state.brandMemory, lang: state.lang,
+            imageBase64: imgPayload ? imgPayload.base64 : "", imageMimeType: imgPayload ? imgPayload.mimeType : ""
+          });
+          state.user = res.user; updateUserUI();
+          session.messages.push({ role: "ai", text: res.reply });
+        }
       } catch (err) {
         session.messages.push({ role: "ai", text: "⚠️ " + err.message, isError: true });
         if (err.data?.needUpgrade) openVipModal();
       } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "ផ្ញើ ➤";
-        saveSessions();
-        renderSessions();
-        renderMessages();
+        sendBtn.disabled = false; sendBtn.textContent = "ផ្ញើ ➤";
+        saveSessions(); renderSessions(); renderMessages();
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-    // Full Markdown Renderer (Bold, Italic, Headings, Lists, HR, Blockquote, Inline Code, Code Blocks)
-    function formatAiText(raw, idx) {
+    function formatAiText(raw) {
       const codeBlocks = [];
-      let text = String(raw || "").replace(/\r\n/g, "\n");
-
-      // 1. Extract fenced code blocks safely before escaping
-      text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
-        const cleanCode = code.trim();
-        const encoded = encodeURIComponent(cleanCode);
-        const isHtml = lang.toLowerCase() === "html" || cleanCode.includes("<html");
-        const html = `
-          <div class="my-2 rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
-            <div class="px-3 py-1.5 bg-slate-900 flex items-center justify-between text-[11px] text-slate-400">
-              <span>${escapeHtml(lang || "CODE")}</span>
-              <div class="flex gap-2">
-                ${isHtml ? `<button onclick="openCodePreview(decodeURIComponent('${encoded}'))" class="text-emerald-400 font-bold">▶️ Preview</button>` : ""}
-                <button onclick="copyEncodedText('${encoded}')" class="text-cyan-400 font-bold">📋 Copy</button>
-              </div>
-            </div>
-            <pre class="p-3 text-xs code-font overflow-x-auto text-cyan-100">${escapeHtml(cleanCode)}</pre>
-          </div>`;
-        codeBlocks.push(html);
-        return `@@CODEBLOCK_${codeBlocks.length - 1}@@`;
+      let text = String(raw || "").replace(/\r\n/g, "\n").replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const clean = code.trim(), enc = encodeURIComponent(clean), isHtml = lang.toLowerCase() === "html" || clean.includes("<html");
+        codeBlocks.push(`<div class="my-2 rounded-xl overflow-hidden border border-slate-700 bg-slate-950"><div class="px-3 py-1.5 bg-slate-900 flex items-center justify-between text-[11px] text-slate-400"><span>${escapeHtml(lang || "CODE")}</span><div class="flex gap-2">${isHtml ? `<button onclick="openCodePreview(decodeURIComponent('${enc}'))" class="text-emerald-400 font-bold">▶️ Preview</button>` : ""}<button onclick="copyEncodedText('${enc}')" class="text-cyan-400 font-bold">📋 Copy</button></div></div><pre class="p-3 text-xs code-font overflow-x-auto text-cyan-100">${escapeHtml(clean)}</pre></div>`);
+        return `@@CB_${codeBlocks.length - 1}@@`;
       });
-
-      // 2. Escape remaining HTML
       text = escapeHtml(text);
-
-      // 3. Inline formatting helper
-      const formatInline = (line) => {
-        return line
-          .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
-          .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/__([\s\S]+?)__/g, "<strong>$1</strong>")
-          .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>")
-          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-      };
-
-      // 4. Line-by-line block parsing
-      const lines = text.split("\n");
-      let out = [];
-      let inUl = false;
-      let inOl = false;
-
-      const closeLists = () => {
-        if (inUl) { out.push("</ul>"); inUl = false; }
-        if (inOl) { out.push("</ol>"); inOl = false; }
-      };
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
-          closeLists();
-          out.push(trimmed);
-          continue;
-        }
-        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
-          closeLists();
-          out.push("<hr />");
-          continue;
-        }
-        const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
-        if (hMatch) {
-          closeLists();
-          const level = hMatch[1].length;
-          out.push(`<h${level}>${formatInline(hMatch[2])}</h${level}>`);
-          continue;
-        }
-        if (/^&gt;\s?(.*)$/.test(trimmed)) {
-          closeLists();
-          out.push(`<blockquote>${formatInline(trimmed.replace(/^&gt;\s?/, ""))}</blockquote>`);
-          continue;
-        }
-        const ulMatch = trimmed.match(/^[\*\-•]\s+(.+)$/);
-        if (ulMatch) {
-          if (inOl) { out.push("</ol>"); inOl = false; }
-          if (!inUl) { out.push("<ul>"); inUl = true; }
-          out.push(`<li>${formatInline(ulMatch[1])}</li>`);
-          continue;
-        }
-        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
-        if (olMatch) {
-          if (inUl) { out.push("</ul>"); inUl = false; }
-          if (!inOl) { out.push("<ol>"); inOl = true; }
-          out.push(`<li>${formatInline(olMatch[1])}</li>`);
-          continue;
-        }
-
-        closeLists();
-        if (trimmed === "") {
-          out.push('<div class="h-2"></div>');
-        } else {
-          out.push(`<div>${formatInline(line)}</div>`);
-        }
+      const fmtInline = (l) => l.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>').replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>").replace(/__([\s\S]+?)__/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+      let out = [], inUl = false, inOl = false;
+      const closeL = () => { if (inUl) { out.push("</ul>"); inUl = false; } if (inOl) { out.push("</ol>"); inOl = false; } };
+      for (const line of text.split("\n")) {
+        const t = line.trim();
+        if (/^@@CB_\d+@@$/.test(t)) { closeL(); out.push(t); continue; }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { closeL(); out.push("<hr />"); continue; }
+        const hm = t.match(/^(#{1,3})\s+(.+)$/); if (hm) { closeL(); out.push(`<h${hm[1].length}>${fmtInline(hm[2])}</h${hm[1].length}>`); continue; }
+        if (/^&gt;\s?(.*)$/.test(t)) { closeL(); out.push(`<blockquote>${fmtInline(t.replace(/^&gt;\s?/, ""))}</blockquote>`); continue; }
+        const um = t.match(/^[\*\-•]\s+(.+)$/); if (um) { if (inOl) { out.push("</ol>"); inOl = false; } if (!inUl) { out.push("<ul>"); inUl = true; } out.push(`<li>${fmtInline(um[1])}</li>`); continue; }
+        const om = t.match(/^\d+\.\s+(.+)$/); if (om) { if (inUl) { out.push("</ul>"); inUl = false; } if (!inOl) { out.push("<ol>"); inOl = true; } out.push(`<li>${fmtInline(om[1])}</li>`); continue; }
+        closeL(); out.push(t === "" ? '<div class="h-2"></div>' : `<div>${fmtInline(line)}</div>`);
       }
-      closeLists();
-
-      let finalHtml = out.join("");
-      codeBlocks.forEach((block, i) => {
-        finalHtml = finalHtml.replace(`@@CODEBLOCK_${i}@@`, block);
-      });
-      return finalHtml;
+      closeL();
+      let html = out.join("");
+      codeBlocks.forEach((b, i) => { html = html.replace(`@@CB_${i}@@`, b); });
+      return html;
     }
 
     function renderMessages() {
-      const container = document.getElementById("chatMessages");
-      const session = getActiveSession();
+      const container = document.getElementById("chatMessages"), session = getActiveSession();
       if (!session.messages.length) {
-        container.innerHTML = `
-          <div class="card-bg rounded-3xl p-5 text-center space-y-2 my-4">
-            <div class="text-3xl">✨</div>
-            <h3 class="font-bold text-cyan-300">សួស្ដី! ស្វាគមន៍មកកាន់ PHEA AI ULTIMATE</h3>
-            <p class="text-xs text-slate-400">សួរសំណួរ ផ្ញើរូបភាពឱ្យវិភាគ សរសេរកូដ ឬបើកផ្ទាំង <strong>ស្ទូឌីយោ 30 មុខងារ</strong> ខាងលើដើម្បីគូររូប និងបង្កើតសំឡេង AI ខ្មែរ!</p>
-          </div>`;
+        container.innerHTML = `<div class="card-bg rounded-3xl p-5 text-center space-y-2 my-4"><div class="text-3xl">✨</div><h3 class="font-bold text-cyan-300">សួស្ដី! ស្វាគមន៍មកកាន់ PHEA AI ULTIMATE</h3><p class="text-xs text-slate-400">ជ្រើសរើស Mode ទាំង ៤ ខាងលើ (គូររូប, Deep Think, Artifact, Grok) ឬបើក <strong>ស្ទូឌីយោ 30 មុខងារ</strong>!</p></div>`;
         return;
       }
-
-      container.innerHTML = session.messages
-        .map((m, i) => {
-          if (m.role === "user") {
-            return `
-              <div class="flex justify-end">
-                <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-sm space-y-2">
-                  ${m.imagePreview ? `<img src="${m.imagePreview}" class="max-h-44 rounded-xl" />` : ""}
-                  <div>${escapeHtml(m.text)}</div>
-                </div>
-              </div>`;
-          }
-          const enc = encodeURIComponent(m.text);
-          return `
-            <div class="flex justify-start">
-              <div class="max-w-[92%] card-bg rounded-2xl rounded-tl-sm px-4 py-3 text-sm space-y-2 ${m.isError ? "border-red-500/50 text-red-300" : ""}">
-                <div class="ai-md leading-relaxed">${formatAiText(m.text, i)}</div>
-                <div class="pt-1.5 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] text-slate-400">
-                  <button onclick="copyEncodedText('${enc}')" class="hover:text-cyan-300">📋 ចម្លង</button>
-                  <button onclick="readAloudText(decodeURIComponent('${enc}'))" class="hover:text-amber-300">🔊 ស្ដាប់សំឡេង</button>
-                  <button onclick="saveToVault(decodeURIComponent('${enc}'))" class="hover:text-purple-300">⭐ រក្សាទុក</button>
-                </div>
-              </div>
-            </div>`;
-        })
-        .join("");
+      container.innerHTML = session.messages.map((m) => {
+        if (m.role === "user") {
+          return `<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-sm space-y-2">${m.imagePreview ? `<img src="${m.imagePreview}" class="max-h-44 rounded-xl" />` : ""}<div>${escapeHtml(m.text)}</div></div></div>`;
+        }
+        const enc = encodeURIComponent(m.text);
+        return `<div class="flex justify-start"><div class="max-w-[92%] card-bg rounded-2xl rounded-tl-sm px-4 py-3 text-sm space-y-2 ${m.isError ? "border-red-500/50 text-red-300" : ""}"><div class="ai-md leading-relaxed">${formatAiText(m.text)}</div>${m.imageUrl ? `<img src="${m.imageUrl}" class="w-full rounded-xl border border-slate-700 mt-2" /><a href="${m.imageUrl}" download="phea-ai.jpg" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">📥 ទាញយករូបភាព</a>` : ""}<div class="pt-1.5 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] text-slate-400"><button onclick="copyEncodedText('${enc}')" class="hover:text-cyan-300">📋 ចម្លង</button><button onclick="readAloudText(decodeURIComponent('${enc}'))" class="hover:text-amber-300">🔊 ស្ដាប់សំឡេង</button><button onclick="saveToVault(decodeURIComponent('${enc}'))" class="hover:text-purple-300">⭐ រក្សាទុក</button></div></div></div>`;
+      }).join("");
       container.scrollTop = container.scrollHeight;
     }
 
-    function copyEncodedText(enc) {
-      navigator.clipboard.writeText(decodeURIComponent(enc));
-      showToast("📋 បានចម្លងអត្ថបទរួចរាល់!");
-    }
-
-    function openCodePreview(htmlCode) {
-      document.getElementById("codePreviewFrame").srcdoc = htmlCode;
-      document.getElementById("codePreviewModal").classList.remove("hidden");
-      document.getElementById("codePreviewModal").classList.add("flex");
-    }
-
-    function closeCodePreview() {
-      document.getElementById("codePreviewModal").classList.add("hidden");
-      document.getElementById("codePreviewModal").classList.remove("flex");
-    }
-
+    function copyEncodedText(enc) { navigator.clipboard.writeText(decodeURIComponent(enc)); showToast("📋 បានចម្លង!"); }
+    function openCodePreview(htmlCode) { document.getElementById("codePreviewFrame").srcdoc = htmlCode; document.getElementById("codePreviewModal").classList.remove("hidden"); document.getElementById("codePreviewModal").classList.add("flex"); }
+    function closeCodePreview() { document.getElementById("codePreviewModal").classList.add("hidden"); document.getElementById("codePreviewModal").classList.remove("flex"); }
     function readAloudText(text) {
-      if (!("speechSynthesis" in window)) return showToast("ទូរសព្ទមិនគាំទ្រការអានសំឡេង");
+      if (!("speechSynthesis" in window)) return showToast("មិនគាំទ្រការអានសំឡេង");
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text.slice(0, 600));
-      utter.lang = /[\u1780-\u17FF]/.test(text) ? "km-KH" : "en-US";
-      window.speechSynthesis.speak(utter);
-      showToast("🔊 កំពុងអានចម្លើយ...");
+      const u = new SpeechSynthesisUtterance(text.slice(0, 600));
+      u.lang = /[\u1780-\u17FF]/.test(text) ? "km-KH" : "en-US";
+      window.speechSynthesis.speak(u); showToast("🔊 កំពុងអាន...");
     }
-
     function exportCurrentChatTxt() {
       const s = getActiveSession();
-      const content = s.messages.map((m) => `[${m.role.toUpperCase()}]\n${m.text}\n`).join("\n---\n");
-      downloadTextFile(`${s.title || "phea-ai-chat"}.txt`, content);
+      downloadTextFile(`${s.title || "phea-ai-chat"}.txt`, s.messages.map((m) => `[${m.role.toUpperCase()}]\n${m.text}\n`).join("\n---\n"));
     }
-
     function downloadTextFile(filename, content) {
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" })); a.download = filename; a.click();
     }
 
-    // ------------------------------------------------------------------------
-    // STUDIO TOOLS (IMAGE GEN, KHMER TTS, DUBBING, SCENE LOCK, SRT, SEO, OCR)
-    // ------------------------------------------------------------------------
+    // STUDIO TOOLS
     function openStudioTool(tool) {
       const box = document.getElementById("studioWorkspace");
       if (tool === "imageGen") {
-        box.innerHTML = `
-          <h3 class="font-bold text-cyan-300">🎨 AI គូររូបភាព និងផ្ទាំងឈុតឆាក (Image Generator)</h3>
-          <textarea id="stImgPrompt" rows="3" placeholder="ពិពណ៌នារូបភាពជាភាសាខ្មែរ ឬអង់គ្លេស (ឧ. ទេសភាពភូមិខ្មែរពេលថ្ងៃលិច បែបគំនូរជីវចល 2D)..." class="w-full p-3 rounded-xl input-bg text-sm text-white outline-none"></textarea>
-          <div class="flex gap-2">
-            <select id="stImgRatio" class="px-3 py-2 rounded-xl input-bg text-xs text-white">
-              <option value="16:9">ខ្នាត 16:9 (YouTube)</option>
-              <option value="9:16">ខ្នាត 9:16 (TikTok / Reels)</option>
-              <option value="1:1">ខ្នាត 1:1 (ការ៉េ)</option>
-            </select>
-            <button onclick="runStudioImageGen()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs">✨ បង្កើតរូបភាព</button>
-          </div>
-          <div id="stImgResult" class="pt-2"></div>`;
+        box.innerHTML = `<h3 class="font-bold text-cyan-300">🎨 AI គូររូបភាព (Flux AI)</h3><textarea id="stImgPrompt" rows="3" placeholder="ពិពណ៌នារូបភាព..." class="w-full p-3 rounded-xl input-bg text-sm text-white outline-none"></textarea><div class="flex gap-2"><select id="stImgRatio" class="px-3 py-2 rounded-xl input-bg text-xs text-white"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select><button onclick="runStudioImageGen()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs">✨ បង្កើតរូបភាព</button></div><div id="stImgResult" class="pt-2"></div>`;
       } else if (tool === "khmerVoice") {
-        box.innerHTML = `
-          <h3 class="font-bold text-amber-300">🎙️ ស្ទូឌីយោសំឡេង AI ខ្មែរ & តួអង្គ (TTS & Dubbing)</h3>
-          <textarea id="stTtsText" rows="4" placeholder="បញ្ចូលអត្ថបទនិទាន ឬស្គ្រីបតួអង្គ..." class="w-full p-3 rounded-xl input-bg text-sm text-white outline-none"></textarea>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="stVoiceName" class="px-3 py-2 rounded-xl input-bg text-xs text-white">
-              <option value="Leda">👩 សំឡេងស្រី (Leda)</option>
-              <option value="Orus">👨 សំឡេងប្រុស (Orus)</option>
-            </select>
-            <button onclick="runStudioTts()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">🔊 បង្កើតសំឡេង AI</button>
-          </div>
-          <button onclick="runMultiCharacterDubbing()" class="w-full py-2 rounded-xl input-bg text-cyan-300 text-xs font-semibold">🎭 បំបែកស្គ្រីបតួអង្គប្រុស/ស្រី (&lt;dubbing&gt;)</button>
-          <div id="stTtsResult" class="pt-2 space-y-2"></div>`;
+        box.innerHTML = `<h3 class="font-bold text-amber-300">🎙️ សំឡេង AI ខ្មែរ (TTS & Dubbing)</h3><textarea id="stTtsText" rows="4" placeholder="បញ្ចូលអត្ថបទ..." class="w-full p-3 rounded-xl input-bg text-sm text-white outline-none"></textarea><div class="grid grid-cols-2 gap-2"><select id="stVoiceName" class="px-3 py-2 rounded-xl input-bg text-xs text-white"><option value="Leda">👩 ស្រី (Leda)</option><option value="Orus">👨 ប្រុស (Orus)</option></select><button onclick="runStudioTts()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">🔊 បង្កើតសំឡេង AI</button></div><button onclick="runMultiCharacterDubbing()" class="w-full py-2 rounded-xl input-bg text-cyan-300 text-xs font-semibold">🎭 បំបែកស្គ្រីបតួអង្គ (&lt;dubbing&gt;)</button><div id="stTtsResult" class="pt-2 space-y-2"></div>`;
       } else if (tool === "storyScenes") {
-        box.innerHTML = `
-          <h3 class="font-bold text-emerald-300">🎬 និពន្ធរឿង & Consistent Character Scene Prompts</h3>
-          <input id="stCharLock" placeholder="រូបរាងតួអង្គដើម (ឧ. ក្មេងប្រុសខ្មែរស្លៀកក្រមា អាវស ស្ទីល 2D anime)" class="w-full px-3 py-2 rounded-xl input-bg text-xs text-white" />
-          <textarea id="stStoryIdea" rows="3" placeholder="សាច់រឿងសង្ខេប ឬប្រធានបទរឿងអប់រំ..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea>
-          <div class="flex gap-2">
-            <select id="stSceneCount" class="px-3 py-2 rounded-xl input-bg text-xs text-white">
-              <option value="6">6 ឈុត (Scenes)</option>
-              <option value="12">12 ឈុត (Scenes)</option>
-              <option value="20">20 ឈុត (Scenes)</option>
-            </select>
-            <button onclick="runStudioScenes()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">✨ បង្កើតរឿង + Prompts</button>
-          </div>
-          <div id="stSceneResult" class="pt-2 text-xs space-y-2"></div>`;
+        box.innerHTML = `<h3 class="font-bold text-emerald-300">🎬 និពន្ធរឿង & Scene Lock</h3><input id="stCharLock" placeholder="រូបរាងតួអង្គដើម..." class="w-full px-3 py-2 rounded-xl input-bg text-xs text-white" /><textarea id="stStoryIdea" rows="3" placeholder="សាច់រឿងសង្ខេប..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea><div class="flex gap-2"><select id="stSceneCount" class="px-3 py-2 rounded-xl input-bg text-xs text-white"><option value="6">6 ឈុត</option><option value="12">12 ឈុត</option><option value="20">20 ឈុត</option></select><button onclick="runStudioScenes()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">✨ បង្កើតរឿង</button></div><div id="stSceneResult" class="pt-2 text-xs space-y-2"></div>`;
       } else if (tool === "srtMaker") {
-        box.innerHTML = `
-          <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT ស្វ័យប្រវត្តិ</h3>
-          <textarea id="stSrtSource" rows="5" placeholder="បិទភ្ជាប់អត្ថបទនិទានទាំងមូលនៅទីនេះ ដើម្បីបំបែកជាឯកសារ .SRT..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea>
-          <button onclick="runStudioSrt()" class="w-full py-2.5 rounded-xl bg-purple-500 text-white font-bold text-xs">⚡ បង្កើត និងទាញយកឯកសារ .SRT</button>
-          <pre id="stSrtOutput" class="hidden p-3 rounded-xl bg-slate-950 text-xs code-font overflow-x-auto max-h-60"></pre>`;
+        box.innerHTML = `<h3 class="font-bold text-purple-300">💬 បង្កើត .SRT</h3><textarea id="stSrtSource" rows="5" placeholder="បិទភ្ជាប់អត្ថបទ..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea><button onclick="runStudioSrt()" class="w-full py-2.5 rounded-xl bg-purple-500 text-white font-bold text-xs">⚡ បង្កើត និងទាញយក .SRT</button><pre id="stSrtOutput" class="hidden p-3 rounded-xl bg-slate-950 text-xs code-font overflow-x-auto max-h-60"></pre>`;
       } else if (tool === "tiktokSeo") {
-        box.innerHTML = `
-          <h3 class="font-bold text-pink-300">🚀 ស្ទូឌីយោ Caption លក់, TikTok Hook & YouTube SEO</h3>
-          <textarea id="stSeoTopic" rows="3" placeholder="បញ្ចូលឈ្មោះផលិតផល ឬប្រធានបទវីដេអូ..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea>
-          <button onclick="runStudioSeo()" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-bold text-xs">🔥 បង្កើត Hook, Caption, Tags & Thumbnail Prompt</button>
-          <div id="stSeoResult" class="pt-2 text-xs leading-relaxed"></div>`;
+        box.innerHTML = `<h3 class="font-bold text-pink-300">🚀 TikTok, Ads & YouTube SEO</h3><textarea id="stSeoTopic" rows="3" placeholder="ឈ្មោះផលិតផល ឬប្រធានបទ..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea><button onclick="runStudioSeo()" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-bold text-xs">🔥 បង្កើតមាតិកា</button><div id="stSeoResult" class="pt-2 text-xs leading-relaxed"></div>`;
       } else if (tool === "fileOcr") {
-        box.innerHTML = `
-          <h3 class="font-bold text-sky-300">📄 អានឯកសារ OCR អក្សររត់ & Reverse Image-to-Prompt</h3>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="p-3 rounded-xl input-bg text-center cursor-pointer border border-dashed border-cyan-500/40">
-              🖼️ ជ្រើសរូបភាព (OCR / Prompt)
-              <input type="file" accept="image/*" class="hidden" onchange="handleStudioOcrImage(event)" />
-            </label>
-            <label class="p-3 rounded-xl input-bg text-center cursor-pointer border border-dashed border-amber-500/40">
-              📁 ជ្រើសឯកសារ (.txt/.srt/.js)
-              <input type="file" accept=".txt,.srt,.vtt,.html,.js,.json,.css" class="hidden" onchange="handleStudioTextFile(event)" />
-            </label>
-          </div>
-          <div id="stOcrResult" class="pt-2 text-xs leading-relaxed"></div>`;
+        box.innerHTML = `<h3 class="font-bold text-sky-300">📄 OCR & Image-to-Prompt</h3><div class="grid grid-cols-2 gap-2 text-xs"><label class="p-3 rounded-xl input-bg text-center cursor-pointer border border-dashed border-cyan-500/40">🖼️ រូបភាព<input type="file" accept="image/*" class="hidden" onchange="handleStudioOcrImage(event)" /></label><label class="p-3 rounded-xl input-bg text-center cursor-pointer border border-dashed border-amber-500/40">📁 ឯកសារ<input type="file" accept=".txt,.srt,.vtt,.html,.js,.json,.css" class="hidden" onchange="handleStudioTextFile(event)" /></label></div><div id="stOcrResult" class="pt-2 text-xs leading-relaxed"></div>`;
       }
     }
 
     async function runStudioImageGen() {
-      const prompt = document.getElementById("stImgPrompt").value.trim();
-      const aspectRatio = document.getElementById("stImgRatio").value;
-      if (!prompt) return showToast("សូមសរសេរការពិពណ៌នារូបភាព!");
-      const out = document.getElementById("stImgResult");
-      out.innerHTML = `<div class="text-xs text-cyan-300 animate-pulse">🎨 កំពុងគូររូបភាព AI...</div>`;
+      const prompt = document.getElementById("stImgPrompt").value.trim(), aspectRatio = document.getElementById("stImgRatio").value;
+      if (!prompt) return showToast("សូមសរសេរការពិពណ៌នា!");
+      const out = document.getElementById("stImgResult"); out.innerHTML = `<div class="text-xs text-cyan-300 animate-pulse">🎨 កំពុងគូររូបភាព...</div>`;
       try {
-        const res = await apiCall("/api/ai/image", {
-          accountId: state.user?.accountId || "",
-          prompt,
-          aspectRatio
-        });
-        state.user = res.user;
-        updateUserUI();
-        out.innerHTML = `
-          <img src="${res.imageUrl}" class="w-full rounded-2xl border border-slate-700" />
-          <div class="mt-2 flex justify-between items-center text-xs">
-            <a href="${res.imageUrl}" target="_blank" download="phea-ai.png" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold">📥 បើក / ទាញយករូបភាព</a>
-            <button onclick="saveToVault(decodeURIComponent('${encodeURIComponent(res.enhancedPrompt)}'))" class="px-3 py-1.5 rounded-xl input-bg">⭐ រក្សាទុក Prompt</button>
-          </div>`;
-      } catch (err) {
-        out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`;
-      }
+        const res = await apiCall("/api/ai/image", { accountId: state.user?.accountId || "", prompt, aspectRatio });
+        state.user = res.user; updateUserUI();
+        out.innerHTML = `<img src="${res.imageUrl}" class="w-full rounded-2xl border border-slate-700" /><div class="mt-2 flex justify-between items-center text-xs"><a href="${res.imageUrl}" download="phea-ai.jpg" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-bold">📥 ទាញយក</a><button onclick="saveToVault(decodeURIComponent('${encodeURIComponent(res.enhancedPrompt)}'))" class="px-3 py-1.5 rounded-xl input-bg">⭐ រក្សាទុក</button></div>`;
+      } catch (err) { out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`; }
     }
 
     async function runStudioTts() {
-      const text = document.getElementById("stTtsText").value.trim();
-      const voiceName = document.getElementById("stVoiceName").value;
-      if (!text) return showToast("សូមបញ្ចូលអត្ថបទជាមុនសិន!");
-      const out = document.getElementById("stTtsResult");
-      out.innerHTML = `<div class="text-xs text-amber-300 animate-pulse">🎙️ កំពុងបង្កើតសំឡេង AI...</div>`;
+      const text = document.getElementById("stTtsText").value.trim(), voiceName = document.getElementById("stVoiceName").value;
+      if (!text) return showToast("សូមបញ្ចូលអត្ថបទ!");
+      const out = document.getElementById("stTtsResult"); out.innerHTML = `<div class="text-xs text-amber-300 animate-pulse">🎙️ កំពុងបង្កើតសំឡេង...</div>`;
       try {
-        const res = await apiCall("/api/ai/tts", {
-          accountId: state.user?.accountId || "",
-          text,
-          voiceName
-        });
+        const res = await apiCall("/api/ai/tts", { accountId: state.user?.accountId || "", text, voiceName });
         if (res.user) { state.user = res.user; updateUserUI(); }
-        if (res.fallbackBrowserTts || !res.audioBase64) {
-          readAloudText(text);
-          out.innerHTML = `<div class="text-xs text-emerald-300">🔊 កំពុងអានសំឡេងតាមប្រព័ន្ធទូរសព្ទផ្ទាល់!</div>`;
-          return;
-        }
+        if (res.fallbackBrowserTts || !res.audioBase64) { readAloudText(text); out.innerHTML = `<div class="text-xs text-emerald-300">🔊 កំពុងអានតាមទូរសព្ទផ្ទាល់!</div>`; return; }
         const wavUrl = `data:${res.mimeType};base64,${res.audioBase64}`;
-        out.innerHTML = `
-          <audio controls src="${wavUrl}" class="w-full"></audio>
-          <a href="${wavUrl}" download="phea-voice.wav" class="inline-block px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">📥 ទាញយកសំឡេង</a>`;
-      } catch (err) {
-        out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`;
-      }
+        out.innerHTML = `<audio controls src="${wavUrl}" class="w-full"></audio><a href="${wavUrl}" download="phea-voice.wav" class="inline-block px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">📥 ទាញយកសំឡេង</a>`;
+      } catch (err) { out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`; }
     }
 
     async function runMultiCharacterDubbing() {
-      const text = document.getElementById("stTtsText").value.trim();
-      if (!text) return showToast("សូមបញ្ចូលស្គ្រីបសន្ទនា!");
-      const out = document.getElementById("stTtsResult");
-      out.innerHTML = `<div class="text-xs text-cyan-300 animate-pulse">🎭 កំពុងបំបែកតួអង្គ...</div>`;
+      const text = document.getElementById("stTtsText").value.trim(); if (!text) return showToast("សូមបញ្ចូលស្គ្រីប!");
+      const out = document.getElementById("stTtsResult"); out.innerHTML = `<div class="text-xs text-cyan-300 animate-pulse">🎭 កំពុងបំបែកតួអង្គ...</div>`;
       try {
-        const res = await apiCall("/api/ai/chat", {
-          accountId: state.user?.accountId || "",
-          mode: "studio",
-          message: `បំបែកស្គ្រីបខាងក្រោមជាតួអង្គប្រុស ស្រី និងអ្នកនិទានរឿង ដោយប្រើ tag <dubbing voice="km-KH-PisethNeural"> សម្រាប់ប្រុស និងអត្ថបទធម្មតាសម្រាប់ស្រី ជាភាសាខ្មែរធម្មជាតិ៖\n\n${text}`
-        });
-        state.user = res.user; updateUserUI();
-        out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950 text-xs">${formatAiText(res.reply, 0)}</div>`;
-      } catch (err) {
-        out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`;
-      }
+        const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "studio", message: `បំបែកស្គ្រីបខាងក្រោមជាតួអង្គប្រុស ស្រី និងអ្នកនិទាន ដោយប្រើ <dubbing voice="km-KH-PisethNeural"> សម្រាប់ប្រុស៖\n\n${text}` });
+        state.user = res.user; updateUserUI(); out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950 text-xs">${formatAiText(res.reply)}</div>`;
+      } catch (err) { out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`; }
     }
 
     async function runStudioScenes() {
-      const charLock = document.getElementById("stCharLock").value.trim();
-      const idea = document.getElementById("stStoryIdea").value.trim();
-      const count = document.getElementById("stSceneCount").value;
-      if (!idea) return showToast("សូមបញ្ចូលសាច់រឿងសង្ខេប!");
-      const out = document.getElementById("stSceneResult");
-      out.innerHTML = `<div class="text-emerald-300 animate-pulse">🎬 កំពុងបង្កើតសាច់រឿង និង Prompts ${count} ឈុត...</div>`;
+      const charLock = document.getElementById("stCharLock").value.trim(), idea = document.getElementById("stStoryIdea").value.trim(), count = document.getElementById("stSceneCount").value;
+      if (!idea) return showToast("សូមបញ្ចូលសាច់រឿង!");
+      const out = document.getElementById("stSceneResult"); out.innerHTML = `<div class="text-emerald-300 animate-pulse">🎬 កំពុងបង្កើត ${count} ឈុត...</div>`;
       try {
-        const res = await apiCall("/api/ai/chat", {
-          accountId: state.user?.accountId || "",
-          mode: "studio",
-          message: `សរសេររឿងអប់រំជាភាសាខ្មែរចែកជា ${count} ឈុត (Scenes) ដោយឈុតនីមួយៗមាន៖ ១) អត្ថបទនិទានខ្មែរខ្លី ២) Image Prompt ជាភាសាអង់គ្លេសដែលរក្សារូបរាងតួអង្គដដែលគ្រប់ឈុត៖ [${charLock || "Cambodian 2D animated character"}]។\nប្រធានបទ៖ ${idea}`
-        });
-        state.user = res.user; updateUserUI();
-        out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
-      } catch (err) {
-        out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
-      }
+        const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "studio", message: `សរសេររឿងខ្មែរ ${count} ឈុត មានអត្ថបទនិទានខ្មែរ + English Image Prompt រក្សាមុខតួអង្គ [${charLock || "Cambodian 2D character"}]៖ ${idea}` });
+        state.user = res.user; updateUserUI(); out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply)}</div>`;
+      } catch (err) { out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`; }
     }
 
     function runStudioSrt() {
-      const src = document.getElementById("stSrtSource").value.trim();
-      if (!src) return showToast("សូមបញ្ចូលអត្ថបទជាមុនសិន!");
+      const src = document.getElementById("stSrtSource").value.trim(); if (!src) return showToast("សូមបញ្ចូលអត្ថបទ!");
       const sentences = src.split(/(?<=[។.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
-      let sec = 0;
-      const fmt = (t) => {
-        const h = String(Math.floor(t / 3600)).padStart(2, "0");
-        const m = String(Math.floor((t % 3600) / 60)).padStart(2, "0");
-        const s = String(Math.floor(t % 60)).padStart(2, "0");
-        return `${h}:${m}:${s},000`;
-      };
-      const srt = sentences
-        .map((line, idx) => {
-          const dur = Math.max(2, Math.min(7, Math.ceil(line.length / 18)));
-          const block = `${idx + 1}\n${fmt(sec)} --> ${fmt(sec + dur)}\n${line}`;
-          sec += dur;
-          return block;
-        })
-        .join("\n\n");
-      const pre = document.getElementById("stSrtOutput");
-      pre.textContent = srt;
-      pre.classList.remove("hidden");
-      downloadTextFile("phea-subtitles.srt", srt);
-      showToast("💬 បានបង្កើត និងទាញយកឯកសារ .SRT រួចរាល់!");
+      let sec = 0; const fmt = (t) => `${String(Math.floor(t/3600)).padStart(2,"0")}:${String(Math.floor((t%3600)/60)).padStart(2,"0")}:${String(Math.floor(t%60)).padStart(2,"0")},000`;
+      const srt = sentences.map((l, i) => { const d = Math.max(2, Math.min(7, Math.ceil(l.length/18))), b = `${i+1}\n${fmt(sec)} --> ${fmt(sec+d)}\n${l}`; sec += d; return b; }).join("\n\n");
+      const pre = document.getElementById("stSrtOutput"); pre.textContent = srt; pre.classList.remove("hidden");
+      downloadTextFile("phea-subtitles.srt", srt); showToast("💬 បានទាញយក .SRT!");
     }
 
     async function runStudioSeo() {
-      const topic = document.getElementById("stSeoTopic").value.trim();
-      if (!topic) return showToast("សូមបញ្ចូលប្រធានបទ ឬឈ្មោះផលិតផល!");
-      const out = document.getElementById("stSeoResult");
-      out.innerHTML = `<div class="text-pink-300 animate-pulse">🚀 កំពុងបង្កើតមាតិកាលក់ និង SEO...</div>`;
+      const topic = document.getElementById("stSeoTopic").value.trim(); if (!topic) return showToast("សូមបញ្ចូលប្រធានបទ!");
+      const out = document.getElementById("stSeoResult"); out.innerHTML = `<div class="text-pink-300 animate-pulse">🚀 កំពុងបង្កើត...</div>`;
       try {
-        const res = await apiCall("/api/ai/chat", {
-          accountId: state.user?.accountId || "",
-          mode: "studio",
-          message: `បង្កើតឈុតទីផ្សារពេញលេញជាភាសាខ្មែរសម្រាប់៖ "${topic}" រួមមាន៖ ១) ប្រយោគទាក់ចិត្ត ៣ វិនាទីដំបូង (TikTok Hook) ២) Caption លក់លើ Facebook ៣) ចំណងជើង YouTube SEO + Tags ៤) Prompt សម្រាប់បង្កើតរូបភាព Thumbnail ទាក់ទាញ។`
-        });
-        state.user = res.user; updateUserUI();
-        out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
-      } catch (err) {
-        out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
-      }
+        const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "studio", message: `បង្កើត TikTok Hook, Facebook Caption, YouTube SEO + Tags និង Thumbnail Prompt ជាភាសាខ្មែរសម្រាប់៖ "${topic}"` });
+        state.user = res.user; updateUserUI(); out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply)}</div>`;
+      } catch (err) { out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`; }
     }
 
     function handleStudioOcrImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async (ev) => {
-        const base64 = ev.target.result.split(",")[1];
-        const out = document.getElementById("stOcrResult");
-        out.innerHTML = `<div class="text-sky-300 animate-pulse">🔍 កំពុងទាញអក្សរ OCR និងវិភាគរូបភាព...</div>`;
+        const out = document.getElementById("stOcrResult"); out.innerHTML = `<div class="text-sky-300 animate-pulse">🔍 កំពុងវិភាគរូបភាព...</div>`;
         try {
-          const res = await apiCall("/api/ai/chat", {
-            accountId: state.user?.accountId || "",
-            mode: "vision",
-            imageBase64: base64,
-            imageMimeType: file.type || "image/jpeg",
-            message: "១) ដកស្រង់អក្សរទាំងអស់ដែលមានក្នុងរូបភាពនេះ (OCR) និងបកប្រែជាភាសាខ្មែរ។ ២) សរសេរ Image Generation Prompt ជាភាសាអង់គ្លេសលម្អិតដើម្បីបង្កើតរូបភាពស្រដៀងនេះឡើងវិញ។"
-          });
-          state.user = res.user; updateUserUI();
-          out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
-        } catch (err) {
-          out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
-        }
+          const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "vision", imageBase64: ev.target.result.split(",")[1], imageMimeType: file.type || "image/jpeg", message: "១) ដកស្រង់អក្សរ (OCR) និងបកប្រែជាខ្មែរ។ ២) សរសេរ English Image Prompt លម្អិត។" });
+          state.user = res.user; updateUserUI(); out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply)}</div>`;
+        } catch (err) { out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`; }
       };
       reader.readAsDataURL(file);
     }
 
     function handleStudioTextFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async (ev) => {
-        const text = String(ev.target.result || "").slice(0, 8000);
-        const out = document.getElementById("stOcrResult");
-        out.innerHTML = `<div class="text-amber-300 animate-pulse">📁 កំពុងវិភាគឯកសារ ${escapeHtml(file.name)}...</div>`;
+        const out = document.getElementById("stOcrResult"); out.innerHTML = `<div class="text-amber-300 animate-pulse">📁 កំពុងវិភាគឯកសារ...</div>`;
         try {
-          const res = await apiCall("/api/ai/chat", {
-            accountId: state.user?.accountId || "",
-            mode: "studio",
-            message: `សង្ខេប និងវិភាគខ្លឹមសារឯកសារ "${file.name}" ខាងក្រោមជាភាសាខ្មែរ (បើជាកូដ សូមពិនិត្យកំហុស និងកែលម្អ)៖\n\n${text}`
-          });
-          state.user = res.user; updateUserUI();
-          out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
-        } catch (err) {
-          out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
-        }
+          const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "studio", message: `សង្ខេប និងវិភាគឯកសារ "${file.name}" ជាភាសាខ្មែរ៖\n\n${String(ev.target.result || "").slice(0, 8000)}` });
+          state.user = res.user; updateUserUI(); out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply)}</div>`;
+        } catch (err) { out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`; }
       };
       reader.readAsText(file);
     }
 
-    // ------------------------------------------------------------------------
-    // VAULT, BRAND MEMORY, PROMPT LIBRARY & ACCOUNT SYNC
-    // ------------------------------------------------------------------------
-    function saveToVault(text) {
-      state.favorites.unshift({ id: Date.now(), text, date: new Date().toLocaleDateString() });
-      localStorage.setItem("phea_favorites", JSON.stringify(state.favorites.slice(0, 50)));
-      renderFavorites();
-      showToast("⭐ បានរក្សាទុកក្នុង Offline Vault!");
-    }
-
+    // VAULT & ACCOUNT
+    function saveToVault(text) { state.favorites.unshift({ id: Date.now(), text, date: new Date().toLocaleDateString() }); localStorage.setItem("phea_favorites", JSON.stringify(state.favorites.slice(0, 50))); renderFavorites(); showToast("⭐ បានរក្សាទុក!"); }
     function renderFavorites() {
       const list = document.getElementById("favoritesList");
-      if (!state.favorites.length) {
-        list.innerHTML = `<div class="text-slate-500">មិនទាន់មានទិន្នន័យរក្សាទុកនៅឡើយទេ។</div>`;
-        return;
-      }
-      list.innerHTML = state.favorites
-        .map(
-          (f, idx) => `
-        <div class="p-2.5 rounded-xl input-bg space-y-1">
-          <div class="text-slate-300 line-clamp-3">${escapeHtml(f.text)}</div>
-          <div class="flex justify-between text-[11px] text-slate-400">
-            <span>${f.date}</span>
-            <div class="flex gap-2">
-              <button onclick="copyEncodedText('${encodeURIComponent(f.text)}')" class="text-cyan-400">Copy</button>
-              <button onclick="deleteFavorite(${idx})" class="text-red-400">លុប</button>
-            </div>
-          </div>
-        </div>`
-        )
-        .join("");
+      if (!state.favorites.length) { list.innerHTML = `<div class="text-slate-500">មិនទាន់មានទិន្នន័យរក្សាទុកទេ។</div>`; return; }
+      list.innerHTML = state.favorites.map((f, idx) => `<div class="p-2.5 rounded-xl input-bg space-y-1"><div class="text-slate-300 line-clamp-3">${escapeHtml(f.text)}</div><div class="flex justify-between text-[11px] text-slate-400"><span>${f.date}</span><div class="flex gap-2"><button onclick="copyEncodedText('${encodeURIComponent(f.text)}')" class="text-cyan-400">Copy</button><button onclick="deleteFavorite(${idx})" class="text-red-400">លុប</button></div></div></div>`).join("");
     }
-
-    function deleteFavorite(idx) {
-      state.favorites.splice(idx, 1);
-      localStorage.setItem("phea_favorites", JSON.stringify(state.favorites));
-      renderFavorites();
-    }
-
-    function saveBrandMemory() {
-      state.brandMemory = document.getElementById("brandMemoryInput").value.trim();
-      localStorage.setItem("phea_brand_memory", state.brandMemory);
-      showToast("💾 បានរក្សាទុក Brand Memory!");
-    }
-
-    function openPromptLibraryModal() {
-      renderPromptLibrary();
-      document.getElementById("promptLibModal").classList.remove("hidden");
-      document.getElementById("promptLibModal").classList.add("flex");
-    }
-
+    function deleteFavorite(idx) { state.favorites.splice(idx, 1); localStorage.setItem("phea_favorites", JSON.stringify(state.favorites)); renderFavorites(); }
+    function saveBrandMemory() { state.brandMemory = document.getElementById("brandMemoryInput").value.trim(); localStorage.setItem("phea_brand_memory", state.brandMemory); showToast("💾 បានរក្សាទុក!"); }
+    function openPromptLibraryModal() { renderPromptLibrary(); document.getElementById("promptLibModal").classList.remove("hidden"); document.getElementById("promptLibModal").classList.add("flex"); }
     function renderPromptLibrary() {
-      const list = document.getElementById("promptLibList");
-      list.innerHTML = state.prompts
-        .map(
-          (p) => `
-        <div onclick="useSavedPrompt(decodeURIComponent('${encodeURIComponent(p)}'))" class="p-2.5 rounded-xl input-bg cursor-pointer hover:border-cyan-400 text-slate-200">
-          ✨ ${escapeHtml(p)}
-        </div>`
-        )
-        .join("");
+      document.getElementById("promptLibList").innerHTML = state.prompts.map((p) => `<div onclick="useSavedPrompt(decodeURIComponent('${encodeURIComponent(p)}'))" class="p-2.5 rounded-xl input-bg cursor-pointer hover:border-cyan-400 text-slate-200">✨ ${escapeHtml(p)}</div>`).join("");
     }
-
-    function addCustomPrompt() {
-      const val = document.getElementById("newPromptText").value.trim();
-      if (!val) return;
-      state.prompts.unshift(val);
-      localStorage.setItem("phea_prompts", JSON.stringify(state.prompts));
-      document.getElementById("newPromptText").value = "";
-      renderPromptLibrary();
-    }
-
-    function useSavedPrompt(text) {
-      document.getElementById("chatInput").value = text;
-      document.getElementById("promptLibModal").classList.add("hidden");
-    }
-
-    function copyReferralLink() {
-      const val = document.getElementById("referralLinkInput").value;
-      navigator.clipboard.writeText(val);
-      showToast("🎁 បានចម្លង Link ណែនាំមិត្តភក្តិ!");
-    }
+    function addCustomPrompt() { const v = document.getElementById("newPromptText").value.trim(); if (!v) return; state.prompts.unshift(v); localStorage.setItem("phea_prompts", JSON.stringify(state.prompts)); document.getElementById("newPromptText").value = ""; renderPromptLibrary(); }
+    function useSavedPrompt(t) { document.getElementById("chatInput").value = t; document.getElementById("promptLibModal").classList.add("hidden"); }
+    function copyReferralLink() { navigator.clipboard.writeText(document.getElementById("referralLinkInput").value); showToast("🎁 បានចម្លង Link!"); }
 
     async function loginCloudAccount() {
-      const accountId = document.getElementById("loginIdInput").value.trim().toUpperCase();
-      const pin = document.getElementById("loginPinInput").value.trim();
       try {
-        const res = await apiCall("/api/user/login", { accountId, pin });
-        state.user = res.user;
-        localStorage.setItem("phea_account_id", res.user.accountId);
-        updateUserUI();
-        showToast("✅ បានចូលគណនី Cloud ជោគជ័យ!");
-      } catch (err) {
-        showToast("⚠️ " + err.message);
-      }
+        const res = await apiCall("/api/user/login", { accountId: document.getElementById("loginIdInput").value.trim().toUpperCase(), pin: document.getElementById("loginPinInput").value.trim() });
+        state.user = res.user; localStorage.setItem("phea_account_id", res.user.accountId); updateUserUI(); showToast("✅ ចូលគណនីជោគជ័យ!");
+      } catch (err) { showToast("⚠️ " + err.message); }
     }
-
     async function claimDailyCheckIn() {
-      try {
-        const res = await apiCall("/api/user/checkin", { accountId: state.user?.accountId || "" });
-        state.user = res.user;
-        updateUserUI();
-        showToast("🎉 " + res.message);
-      } catch (err) {
-        showToast("⚠️ " + err.message);
-      }
+      try { const res = await apiCall("/api/user/checkin", { accountId: state.user?.accountId || "" }); state.user = res.user; updateUserUI(); showToast("🎉 " + res.message); } catch (err) { showToast("⚠️ " + err.message); }
     }
 
-    // ------------------------------------------------------------------------
-    // VIP PLANS & AUTOMATIC KHQR PAYMENT VERIFICATION
-    // ------------------------------------------------------------------------
+    // VIP & KHQR
     function openVipModal() {
-      const plans = state.config?.plans || {
-        starter: { id: "starter", name: "VIP Starter", priceUsd: 4.99, credits: 2000 },
-        pro: { id: "pro", name: "VIP Pro", priceUsd: 9.99, credits: 6000 },
-        ultimate: { id: "ultimate", name: "VIP Ultimate", priceUsd: 14.99, credits: 999999 }
-      };
-
-      const grid = document.getElementById("vipPlansGrid");
-      grid.innerHTML = ["starter", "pro", "ultimate"]
-        .map((key) => {
-          const p = plans[key];
-          const isPro = key === "pro";
-          return `
-            <div class="p-3.5 rounded-2xl bg-slate-900 border ${isPro ? "border-amber-400 glow-gold" : "border-slate-700"} flex flex-col justify-between space-y-2">
-              <div>
-                <div class="text-xs font-bold ${isPro ? "text-amber-400" : "text-cyan-300"}">${p.name}</div>
-                <div class="text-xl font-bold text-white mt-1">$${Number(p.priceUsd).toFixed(2)}<span class="text-[11px] text-slate-400">/ខែ</span></div>
-                <div class="text-[11px] text-slate-300 mt-1">${key === "ultimate" ? "∞ ក្រេឌីតគ្មានដែនកំណត់" : `💎 ${p.credits.toLocaleString()} ក្រេឌីត`}</div>
-              </div>
-              <button onclick="startKhqrCheckout('${p.id}')" class="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs">ទិញឥឡូវនេះ</button>
-            </div>`;
-        })
-        .join("");
-
-      document.getElementById("vipModal").classList.remove("hidden");
-      document.getElementById("vipModal").classList.add("flex");
+      const plans = state.config?.plans || { starter: { id: "starter", name: "VIP Starter", priceUsd: 4.99, credits: 2000 }, pro: { id: "pro", name: "VIP Pro", priceUsd: 9.99, credits: 6000 }, ultimate: { id: "ultimate", name: "VIP Ultimate", priceUsd: 14.99, credits: 999999 } };
+      document.getElementById("vipPlansGrid").innerHTML = ["starter", "pro", "ultimate"].map((k) => {
+        const p = plans[k], isPro = k === "pro";
+        return `<div class="p-3.5 rounded-2xl bg-slate-900 border ${isPro ? "border-amber-400 glow-gold" : "border-slate-700"} flex flex-col justify-between space-y-2"><div><div class="text-xs font-bold ${isPro ? "text-amber-400" : "text-cyan-300"}">${p.name}</div><div class="text-xl font-bold text-white mt-1">$${Number(p.priceUsd).toFixed(2)}<span class="text-[11px] text-slate-400">/ខែ</span></div><div class="text-[11px] text-slate-300 mt-1">${k === "ultimate" ? "∞ គ្មានដែនកំណត់" : `💎 ${p.credits.toLocaleString()} ក្រេឌីត`}</div></div><button onclick="startKhqrCheckout('${p.id}')" class="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs">ទិញឥឡូវនេះ</button></div>`;
+      }).join("");
+      document.getElementById("vipModal").classList.remove("hidden"); document.getElementById("vipModal").classList.add("flex");
     }
-
-    function closeVipModal() {
-      clearInterval(state.verifyTimer);
-      document.getElementById("vipModal").classList.add("hidden");
-      document.getElementById("vipModal").classList.remove("flex");
-    }
-
+    function closeVipModal() { clearInterval(state.verifyTimer); document.getElementById("vipModal").classList.add("hidden"); document.getElementById("vipModal").classList.remove("flex"); }
     async function applyPromoCoupon() {
-      const coupon = document.getElementById("couponCodeInput").value.trim().toUpperCase();
-      if (!coupon) return showToast("សូមបញ្ចូលកូដបញ្ចុះតម្លៃ!");
-      try {
-        const res = await apiCall("/api/payment/apply-coupon", { planId: "pro", coupon });
-        state.selectedCoupon = res.coupon;
-        showToast(`🏷️ ប្រើកូដ ${res.coupon} បញ្ចុះតម្លៃ ${res.discountPercent}% ជោគជ័យ!`);
-      } catch (err) {
-        showToast("⚠️ " + err.message);
-      }
+      const c = document.getElementById("couponCodeInput").value.trim().toUpperCase(); if (!c) return;
+      try { const res = await apiCall("/api/payment/apply-coupon", { planId: "pro", coupon: c }); state.selectedCoupon = res.coupon; showToast(`🏷️ បញ្ចុះតម្លៃ ${res.discountPercent}%!`); } catch (err) { showToast("⚠️ " + err.message); }
     }
-
     async function redeemGiftCode() {
-      const code = document.getElementById("giftCodeInput").value.trim().toUpperCase();
-      if (!code) return showToast("សូមបញ្ចូលលេខកូដ!");
-      try {
-        const res = await apiCall("/api/user/redeem", { accountId: state.user?.accountId || "", code });
-        state.user = res.user;
-        updateUserUI();
-        showToast("🎉 " + res.message);
-        closeVipModal();
-      } catch (err) {
-        showToast("⚠️ " + err.message);
-      }
+      const c = document.getElementById("giftCodeInput").value.trim().toUpperCase(); if (!c) return;
+      try { const res = await apiCall("/api/user/redeem", { accountId: state.user?.accountId || "", code: c }); state.user = res.user; updateUserUI(); showToast("🎉 " + res.message); closeVipModal(); } catch (err) { showToast("⚠️ " + err.message); }
     }
-
     async function startKhqrCheckout(planId) {
       try {
-        const res = await apiCall("/api/payment/create", {
-          accountId: state.user?.accountId || "",
-          planId,
-          coupon: state.selectedCoupon
-        });
-        state.activeOrderId = res.orderId;
-        document.getElementById("khqrImage").src = res.qrImageUrl;
+        const res = await apiCall("/api/payment/create", { accountId: state.user?.accountId || "", planId, coupon: state.selectedCoupon });
+        state.activeOrderId = res.orderId; document.getElementById("khqrImage").src = res.qrImageUrl;
         document.getElementById("khqrAmountText").textContent = Number(res.amountUsd).toFixed(2);
         document.getElementById("khqrOrderIdText").textContent = res.orderId;
         document.getElementById("khqrCheckoutBox").classList.remove("hidden");
-
-        clearInterval(state.verifyTimer);
-        state.verifyTimer = setInterval(verifyKhqrNow, 4500);
-      } catch (err) {
-        showToast("⚠️ " + err.message);
-      }
+        clearInterval(state.verifyTimer); state.verifyTimer = setInterval(verifyKhqrNow, 4500);
+      } catch (err) { showToast("⚠️ " + err.message); }
     }
-
     async function verifyKhqrNow() {
       if (!state.activeOrderId) return;
       try {
         const res = await apiCall("/api/payment/verify", { orderId: state.activeOrderId });
         if (res.paid) {
-          clearInterval(state.verifyTimer);
-          state.user = res.user;
-          updateUserUI();
-          document.getElementById("khqrStatusBadge").textContent = "✅ បង់ប្រាក់ជោគជ័យ! VIP ត្រូវបានបើកដំណើរការ!";
+          clearInterval(state.verifyTimer); state.user = res.user; updateUserUI();
+          document.getElementById("khqrStatusBadge").textContent = "✅ បង់ប្រាក់ជោគជ័យ! VIP បើកហើយ!";
           document.getElementById("khqrStatusBadge").className = "text-xs py-1.5 px-3 rounded-full bg-emerald-500 text-slate-950 font-bold inline-block";
-          showToast("👑 អបអរសាទរ! កញ្ចប់ VIP របស់អ្នកត្រូវបានបើកដោយស្វ័យប្រវត្តិ!");
+          showToast("👑 VIP បើកដំណើរការហើយ!");
         }
       } catch (_) {}
     }
 
-    // ------------------------------------------------------------------------
-    // OWNER ADMIN DASHBOARD
-    // ------------------------------------------------------------------------
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.remove("hidden");
-      document.getElementById("adminModal").classList.add("flex");
-      if (state.adminPass) {
-        loadAdminDashboard();
-      }
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.add("hidden");
-      document.getElementById("adminModal").classList.remove("flex");
-    }
-
-    async function loginAdmin() {
-      const pass = document.getElementById("adminPassInput").value.trim();
-      if (!pass) return;
-      state.adminPass = pass;
-      sessionStorage.setItem("phea_admin_pass", pass);
-      await loadAdminDashboard();
-    }
-
+    // ADMIN
+    function openAdminModal() { document.getElementById("adminModal").classList.remove("hidden"); document.getElementById("adminModal").classList.add("flex"); if (state.adminPass) loadAdminDashboard(); }
+    function closeAdminModal() { document.getElementById("adminModal").classList.add("hidden"); document.getElementById("adminModal").classList.remove("flex"); }
+    async function loginAdmin() { const p = document.getElementById("adminPassInput").value.trim(); if (!p) return; state.adminPass = p; sessionStorage.setItem("phea_admin_pass", p); await loadAdminDashboard(); }
     async function loadAdminDashboard() {
       try {
         const res = await apiCall("/api/admin/dashboard", {}, state.adminPass);
-        document.getElementById("adminLoginBox").classList.add("hidden");
-        document.getElementById("adminContentBox").classList.remove("hidden");
-
+        document.getElementById("adminLoginBox").classList.add("hidden"); document.getElementById("adminContentBox").classList.remove("hidden");
         document.getElementById("admRev").textContent = Number(res.stats.totalRevenueUsd || 0).toFixed(2);
         document.getElementById("admOrders").textContent = res.stats.totalPaidOrders || 0;
         document.getElementById("admUsers").textContent = res.stats.totalUsers || 0;
         document.getElementById("admVips").textContent = res.stats.vipUsers || 0;
-
-        // Render Users
-        const uList = document.getElementById("admTab-users");
-        uList.innerHTML = res.users
-          .map(
-            (u) => `
-          <div class="p-3 rounded-2xl input-bg flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-bold code-font text-cyan-300">${u.accountId} <span class="text-amber-400">[${(u.plan || "free").toUpperCase()}]</span></div>
-              <div class="text-slate-400">💎 ${u.credits} ក្រេឌីត • ចំណាយ $${u.totalSpentUsd || 0}</div>
-            </div>
-            <div class="flex gap-1.5">
-              <button onclick="adminUserAction('${u.accountId}', 'add_credits', 500)" class="px-2 py-1 rounded-lg bg-emerald-600 font-bold">+500</button>
-              <button onclick="adminUserAction('${u.accountId}', 'set_plan', 'pro')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">VIP Pro</button>
-              <button onclick="adminUserAction('${u.accountId}', 'toggle_ban', 0)" class="px-2 py-1 rounded-lg ${u.banned ? "bg-blue-600" : "bg-red-600"}">${u.banned ? "Unban" : "Ban"}</button>
-            </div>
-          </div>`
-          )
-          .join("");
-
-        // Populate Settings
+        document.getElementById("admTab-users").innerHTML = res.users.map((u) => `<div class="p-3 rounded-2xl input-bg flex flex-wrap items-center justify-between gap-2 text-xs"><div><div class="font-bold code-font text-cyan-300">${u.accountId} <span class="text-amber-400">[${(u.plan||"free").toUpperCase()}]</span></div><div class="text-slate-400">💎 ${u.credits} • $${u.totalSpentUsd||0}</div></div><div class="flex gap-1.5"><button onclick="adminUserAction('${u.accountId}','add_credits',500)" class="px-2 py-1 rounded-lg bg-emerald-600 font-bold">+500</button><button onclick="adminUserAction('${u.accountId}','set_plan','pro')" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">VIP</button><button onclick="adminUserAction('${u.accountId}','toggle_ban',0)" class="px-2 py-1 rounded-lg ${u.banned?"bg-blue-600":"bg-red-600"}">${u.banned?"Unban":"Ban"}</button></div></div>`).join("");
         const c = res.config;
         document.getElementById("cfgAnnouncement").value = c.announcement || "";
         document.getElementById("cfgPriceStarter").value = c.plans.starter.priceUsd;
@@ -1613,47 +836,23 @@
         document.getElementById("cfgManualQr").value = c.manualQrUrl || "";
         document.getElementById("cfgTgToken").value = c.telegramBotToken || "";
         document.getElementById("cfgTgChatId").value = c.telegramChatId || "";
-      } catch (err) {
-        sessionStorage.removeItem("phea_admin_pass");
-        state.adminPass = "";
-        showToast("❌ " + err.message);
-      }
+      } catch (err) { sessionStorage.removeItem("phea_admin_pass"); state.adminPass = ""; showToast("❌ " + err.message); }
     }
-
-    function switchAdminTab(tab) {
-      ["users", "codes", "settings"].forEach((t) => {
-        document.getElementById(`admTab-${t}`).classList.toggle("hidden", t !== tab);
-      });
-    }
-
+    function switchAdminTab(tab) { ["users", "codes", "settings"].forEach((t) => document.getElementById(`admTab-${t}`).classList.toggle("hidden", t !== tab)); }
     async function adminUserAction(targetAccountId, action, val) {
-      const payload = { targetAccountId, action };
-      if (action === "add_credits") payload.amount = val;
-      if (action === "set_plan") payload.planId = val;
-      await apiCall("/api/admin/user-action", payload, state.adminPass);
-      showToast("✅ បានកែប្រែគណនីអតិថិជន!");
-      loadAdminDashboard();
+      const payload = { targetAccountId, action }; if (action === "add_credits") payload.amount = val; if (action === "set_plan") payload.planId = val;
+      await apiCall("/api/admin/user-action", payload, state.adminPass); showToast("✅ បានកែប្រែ!"); loadAdminDashboard();
     }
-
     async function adminCreateCode(type) {
       const payload = { type };
-      if (type === "gift") {
-        payload.planId = document.getElementById("admGiftPlan").value;
-        payload.credits = Number(document.getElementById("admGiftCredits").value || 500);
-      } else {
-        payload.code = document.getElementById("admCouponName").value.trim().toUpperCase();
-        payload.discountPercent = Number(document.getElementById("admCouponPercent").value || 20);
-      }
-      const res = await apiCall("/api/admin/create-code", payload, state.adminPass);
-      const code = res.gift ? res.gift.code : res.coupon.code;
-      const box = document.getElementById("admGeneratedCodeResult");
-      box.textContent = `✅ បង្កើតបានជោគជ័យ៖ ${code} (ចុចដើម្បី Copy)`;
-      box.classList.remove("hidden");
-      box.onclick = () => { navigator.clipboard.writeText(code); showToast("📋 បាន Copy កូដ!"); };
+      if (type === "gift") { payload.planId = document.getElementById("admGiftPlan").value; payload.credits = Number(document.getElementById("admGiftCredits").value || 500); }
+      else { payload.code = document.getElementById("admCouponName").value.trim().toUpperCase(); payload.discountPercent = Number(document.getElementById("admCouponPercent").value || 20); }
+      const res = await apiCall("/api/admin/create-code", payload, state.adminPass), code = res.gift ? res.gift.code : res.coupon.code;
+      const box = document.getElementById("admGeneratedCodeResult"); box.textContent = `✅ កូដ៖ ${code} (ចុច Copy)`; box.classList.remove("hidden");
+      box.onclick = () => { navigator.clipboard.writeText(code); showToast("📋 បាន Copy!"); };
     }
-
     async function saveAdminConfig() {
-      const current = state.config || {};
+      const cur = state.config || {};
       const updated = {
         announcement: document.getElementById("cfgAnnouncement").value.trim(),
         bakongAccountId: document.getElementById("cfgBakongId").value.trim(),
@@ -1662,16 +861,14 @@
         telegramBotToken: document.getElementById("cfgTgToken").value.trim(),
         telegramChatId: document.getElementById("cfgTgChatId").value.trim(),
         plans: {
-          ...current.plans,
-          starter: { ...(current.plans?.starter || {}), priceUsd: Number(document.getElementById("cfgPriceStarter").value || 4.99) },
-          pro: { ...(current.plans?.pro || {}), priceUsd: Number(document.getElementById("cfgPricePro").value || 9.99) },
-          ultimate: { ...(current.plans?.ultimate || {}), priceUsd: Number(document.getElementById("cfgPriceUltimate").value || 14.99) }
+          ...cur.plans,
+          starter: { ...(cur.plans?.starter || {}), priceUsd: Number(document.getElementById("cfgPriceStarter").value || 4.99) },
+          pro: { ...(cur.plans?.pro || {}), priceUsd: Number(document.getElementById("cfgPricePro").value || 9.99) },
+          ultimate: { ...(cur.plans?.ultimate || {}), priceUsd: Number(document.getElementById("cfgPriceUltimate").value || 14.99) }
         }
       };
       const res = await apiCall("/api/admin/update-config", { config: updated }, state.adminPass);
-      state.config = res.config;
-      updateUserUI();
-      showToast("💾 បានរក្សាទុកការកំណត់ប្រព័ន្ធ!");
+      state.config = res.config; updateUserUI(); showToast("💾 បានរក្សាទុក!");
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
