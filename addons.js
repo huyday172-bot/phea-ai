@@ -1,5 +1,5 @@
 // ============================================================================
-// PHEA AI ULTIMATE - SUPER ADDONS (FIXED: SAFE RAM + AUTO-RETRY + TEXT SRT)
+// PHEA AI ULTIMATE - SUPER ADDONS (iPHONE SAFARI VIDEO PREVIEW + SRT FIX)
 // File: addons.js
 // ============================================================================
 (function () {
@@ -8,6 +8,7 @@
   let liveCallActive = false;
   let liveRec = null;
   let srtAbortFlag = false;
+  let selectedSrtFile = null;
 
   if (typeof MODE_PROMPTS !== "undefined") {
     MODE_PROMPTS.research =
@@ -84,7 +85,7 @@
               <button onclick="closeCanvasEditor()" class="px-2.5 py-1.5 rounded-xl bg-red-500/20 text-red-300 font-bold">✕</button>
             </div>
           </div>
-          <textarea id="canvasTextarea" class="flex-1 w-full p-4 rounded-2xl card-bg text-sm text-slate-100 leading-relaxed outline-none resize-none" placeholder="សរសេរ ឬកែសម្រួលអត្ថបទ រឿងនិទាន ឬស្គ្រីបរបស់អ្នកនៅទីនេះ..."></textarea>
+          <textarea id="canvasTextarea" class="flex-1 w-full p-4 rounded-2xl card-bg text-sm text-slate-100 leading-relaxed outline-none resize-none" placeholder="សរសេរ ឬកែសម្រួលអត្ថបទ..."></textarea>
         </div>`
       );
     }
@@ -175,7 +176,7 @@
   }
 
   // ==========================================================================
-  // SAFE-RAM VIDEO-TO-SRT (SINGLE-PASS FRAME-DIFF + AUTO-RETRY + KHMER DICT)
+  // iPHONE SAFARI VIDEO-TO-SRT (VISIBLE PREVIEW + SAFE RAM + AUTO-RETRY)
   // ==========================================================================
   const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
   const fmtSrtTime = (sec) => {
@@ -202,9 +203,7 @@
     tinyCtx.drawImage(srcCanvas, 0, 0, tinyCanvas.width, tinyCanvas.height);
     const data = tinyCtx.getImageData(0, 0, tinyCanvas.width, tinyCanvas.height).data;
     const gray = new Uint8Array(tinyCanvas.width * tinyCanvas.height);
-    for (let i = 0, j = 0; i < data.length; i += 4, j++) {
-      gray[j] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
-    }
+    for (let i = 0, j = 0; i < data.length; i += 4, j++) gray[j] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
     return gray;
   }
   function calcFrameDiff(a, b) {
@@ -213,12 +212,24 @@
     for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 22) changed++;
     return changed / a.length;
   }
-  function showSrtResult(srtText) {
-    const box = document.getElementById("srtResultWrap");
-    const area = document.getElementById("stSrtEditBox");
-    if (area) area.value = srtText;
-    if (box) box.classList.remove("hidden");
-  }
+
+  window.onSrtVideoSelected = function (e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    selectedSrtFile = file;
+    const status = document.getElementById("srtVideoStatus");
+    const vid = document.getElementById("srtPreviewVideo");
+    const wrap = document.getElementById("srtPreviewWrap");
+    if (status) status.textContent = `✅ បានជ្រើស៖ ${file.name} (${(file.size / 1048576).toFixed(1)} MB) — ចុចប៊ូតុងស្កេនខាងក្រោម!`;
+    if (vid && wrap) {
+      if (vid.src) URL.revokeObjectURL(vid.src);
+      vid.src = URL.createObjectURL(file);
+      vid.load();
+      wrap.classList.remove("hidden");
+    }
+    showToast("✅ វីដេអូចូលរួចហើយ!");
+  };
+
   window.downloadEditedSrt = function () {
     const txt = document.getElementById("stSrtEditBox")?.value?.trim();
     if (!txt) return showToast("មិនទាន់មានអក្សរ .SRT ទេ!");
@@ -232,7 +243,6 @@
     showToast("📋 បានចម្លង .SRT!");
   };
 
-  // Fix Bug #1: Override runStudioSrt so Text-to-SRT outputs to stSrtEditBox without crashing
   window.runStudioSrt = function () {
     const src = document.getElementById("stSrtSource")?.value?.trim();
     if (!src) return showToast("សូមបញ្ចូលអត្ថបទ!");
@@ -244,16 +254,16 @@
       sec += d;
       return b;
     }).join("\n\n");
-    showSrtResult(srt);
+    const area = document.getElementById("stSrtEditBox");
+    if (area) area.value = srt;
     downloadTextFile("phea-subtitles.srt", srt);
     showToast("💬 បានបង្កើត និងទាញយក .SRT!");
   };
 
   async function apiCallWithRetry(endpoint, payload, retries = 2) {
     for (let attempt = 0; attempt <= retries; attempt++) {
-      try {
-        return await apiCall(endpoint, payload);
-      } catch (err) {
+      try { return await apiCall(endpoint, payload); }
+      catch (err) {
         if (err.data?.needUpgrade || attempt === retries) throw err;
         await waitMs(1500 * (attempt + 1));
       }
@@ -324,8 +334,8 @@
   window.stopSrtJob = function () { srtAbortFlag = true; showToast("⏹️ កំពុងឈប់..."); };
 
   window.runVideoAudioToSrt = async function () {
-    const file = document.getElementById("srtVideoFile")?.files?.[0];
-    if (!file) return showToast("សូមជ្រើសរើសវីដេអូ ឬសំឡេងជាមុនសិន!");
+    const file = selectedSrtFile || document.getElementById("srtVideoFile")?.files?.[0];
+    if (!file) return showToast("សូមចុចជ្រើសវីដេអូ ឬសំឡេងជាមុនសិន!");
     const status = document.getElementById("srtVideoStatus");
     srtAbortFlag = false;
     status.textContent = "🎵 កំពុងទាញយកសំឡេង (16kHz) ចេញពីវីដេអូ...";
@@ -358,29 +368,31 @@
       }
       const finalSrt = allParts.join("\n\n");
       if (!finalSrt) { status.textContent = "⚠️ មិនអាចដកស្រង់សំឡេងបានទេ។"; return; }
-      showSrtResult(finalSrt);
+      document.getElementById("stSrtEditBox").value = finalSrt;
       status.textContent = "✅ បង្កើត .SRT ពីសំឡេងរួចរាល់!";
     } catch (err) {
       status.textContent = "⚠️ មិនអាចទាញសំឡេងបានទេ៖ " + err.message;
     }
   };
 
-  // Fix Bugs #2 & #3: Single-pass streaming OCR (zero base64 RAM buildup + auto-retry on 429)
   window.runVideoOcrToSrt = async function () {
-    const file = document.getElementById("srtVideoFile")?.files?.[0];
-    if (!file) return showToast("សូមជ្រើសរើសវីដេអូជាមុនសិន!");
+    const file = selectedSrtFile || document.getElementById("srtVideoFile")?.files?.[0];
+    if (!file) return showToast("សូមចុចជ្រើសវីដេអូជាមុនសិន!");
     const stepSec = Number(document.getElementById("srtOcrStep")?.value || 1.5);
     const cropMode = document.getElementById("srtOcrCrop")?.value || "bottom35";
     const status = document.getElementById("srtVideoStatus");
+    const video = document.getElementById("srtPreviewVideo");
     srtAbortFlag = false;
-    status.textContent = "⚡ កំពុងបើកវីដេអូដើម្បីស្កេនអក្សរ...";
+    status.textContent = "⚡ កំពុងត្រៀមវីដេអូដើម្បីស្កេនអក្សរ...";
 
-    const video = document.createElement("video");
-    video.muted = true; video.playsInline = true;
-    video.src = URL.createObjectURL(file);
-    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+    if (!video.src) { video.src = URL.createObjectURL(file); video.load(); }
+    if (video.readyState < 1) {
+      await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; setTimeout(res, 4000); });
+    }
 
     const duration = video.duration || 0;
+    if (!duration) { status.textContent = "⚠️ មិនអាចអានប្រវែងវីដេអូបានទេ សូមចុច Play វីដេអូ ១ វិនាទី រួចចុចស្កេនម្ដងទៀត!"; return; }
+
     const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
     const tinyCanvas = document.createElement("canvas");
     tinyCanvas.width = 64; tinyCanvas.height = 24;
@@ -393,13 +405,17 @@
     for (let t = 0.4; t < duration; t += stepSec) {
       if (srtAbortFlag) break;
       video.currentTime = t;
-      await new Promise((r) => { video.onseeked = r; });
+      await new Promise((r) => {
+        const done = () => { video.removeEventListener("seeked", done); r(); };
+        video.addEventListener("seeked", done);
+        setTimeout(done, 1500);
+      });
 
       const cropRatio = cropMode === "full" ? 0 : cropMode === "bottom50" ? 0.5 : 0.65;
       const cropY = Math.floor(video.videoHeight * cropRatio);
       const cropH = video.videoHeight - cropY;
-      canvas.width = Math.min(960, video.videoWidth);
-      canvas.height = Math.floor((cropH / video.videoWidth) * canvas.width);
+      canvas.width = Math.min(960, video.videoWidth || 640);
+      canvas.height = Math.floor((cropH / (video.videoWidth || 640)) * canvas.width) || 200;
       ctx.drawImage(video, 0, cropY, video.videoWidth, cropH, 0, 0, canvas.width, canvas.height);
 
       const fp = getFrameFingerprint(canvas, tinyCanvas, tinyCtx);
@@ -434,6 +450,7 @@
             if (prev && prev.end > t) prev.end = t;
             entries.push({ start: t, end: Math.min(duration, t + stepSec), text: txt });
           }
+          document.getElementById("stSrtEditBox").value = entries.map((e, i) => `${i + 1}\n${fmtSrtTime(e.start)} --> ${fmtSrtTime(e.end)}\n${e.text}`).join("\n\n");
         }
       } catch (err) {
         if (err.data?.needUpgrade) { openVipModal(); break; }
@@ -441,14 +458,10 @@
       }
     }
 
-    URL.revokeObjectURL(video.src);
     if (!entries.length) {
       status.textContent = "⚠️ រកមិនឃើញអក្សរទេ! សូមប្ដូរទីតាំងអក្សរទៅ «ពាក់កណ្ដាលក្រោម» ឬ «ពេញអេក្រង់»។";
       return;
     }
-
-    const rawSrt = entries.map((e, i) => `${i + 1}\n${fmtSrtTime(e.start)} --> ${fmtSrtTime(e.end)}\n${e.text}`).join("\n\n");
-    showSrtResult(rawSrt);
 
     if (!srtAbortFlag) {
       status.textContent = "✨ កំពុងកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែរ...";
@@ -463,18 +476,24 @@
     if (tool === "srtMaker") {
       const box = document.getElementById("studioWorkspace"); if (!box) return;
       box.innerHTML = `
-        <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT (Safe RAM + វចនានុក្រមខ្មែរ)</h3>
+        <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT (iPhone Safe + វចនានុក្រមខ្មែរ)</h3>
         <div class="p-3 rounded-xl bg-slate-950/70 border border-purple-500/30 space-y-2.5">
-          <div class="text-xs font-bold text-cyan-300">🎬 បង្ហោះវីដេអូ / សំឡេង (Smart Video-to-SRT)</div>
-          <input id="srtVideoFile" type="file" accept="video/*,audio/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-600 file:text-white file:font-bold" />
+          <div class="text-xs font-bold text-cyan-300">🎬 ជំហានទី ១៖ ជ្រើសវីដេអូ / សំឡេង</div>
+          <label class="block w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center cursor-pointer active:scale-95">
+            📁 ចុចជ្រើសវីដេអូពីទូរសព្ទ (MP4 / MOV / MP3)
+            <input id="srtVideoFile" type="file" accept="video/*,audio/*,.mp4,.mov,.m4a,.mp3" class="hidden" onchange="onSrtVideoSelected(event)" />
+          </label>
+          <div id="srtPreviewWrap" class="hidden">
+            <video id="srtPreviewVideo" controls muted playsinline preload="auto" class="w-full max-h-44 rounded-xl bg-black border border-slate-700"></video>
+          </div>
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
             <select id="srtOcrCrop" class="px-2 py-1.5 rounded-lg input-bg text-white">
-              <option value="bottom35" selected>ទីតាំង៖ បាតក្រោម (35% - ច្បាស់បំផុត)</option>
+              <option value="bottom35" selected>ទីតាំង៖ បាតក្រោម (35%)</option>
               <option value="bottom50">ទីតាំង៖ ពាក់កណ្ដាលក្រោម (50%)</option>
               <option value="full">ទីតាំង៖ ពេញអេក្រង់ (100%)</option>
             </select>
             <select id="srtOcrStep" class="px-2 py-1.5 rounded-lg input-bg text-white">
-              <option value="1">ស្កេន 1 វិនាទី (ម៉ោងច្បាស់បំផុត)</option>
+              <option value="1">ស្កេន 1 វិនាទី (ច្បាស់បំផុត)</option>
               <option value="1.5" selected>ស្កេន 1.5 វិនាទី (ណែនាំ)</option>
               <option value="2">ស្កេន 2 វិនាទី (លឿន)</option>
             </select>
@@ -488,18 +507,18 @@
             <button onclick="stopSrtJob()" class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-[11px] font-bold shrink-0">⏹️ ឈប់</button>
           </div>
         </div>
-        <div id="srtResultWrap" class="hidden space-y-2">
+        <div class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <span class="text-xs font-bold text-amber-300">📝 លទ្ធផល .SRT</span>
+            <span class="text-xs font-bold text-amber-300">📝 លទ្ធផល .SRT (លោតផ្ទាល់ពេលស្កេន)</span>
             <div class="flex gap-1.5 text-xs">
               <button onclick="proofreadSrtKhmer()" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-bold">✨ កែអក្ខរាវិរុទ្ធខ្មែរ</button>
               <button onclick="copyEditedSrt()" class="px-2.5 py-1 rounded-lg input-bg text-cyan-300 font-bold">📋 Copy</button>
               <button onclick="downloadEditedSrt()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold">📥 .SRT</button>
             </div>
           </div>
-          <textarea id="stSrtEditBox" rows="8" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs code-font text-cyan-100 outline-none"></textarea>
+          <textarea id="stSrtEditBox" rows="7" placeholder="លទ្ធផល .SRT នឹងលោតនៅទីនេះ..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs code-font text-cyan-100 outline-none"></textarea>
         </div>
-        <textarea id="stSrtSource" rows="3" placeholder="ឬបិទភ្ជាប់អត្ថបទដើម្បីបំប្លែងជា .SRT..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea>
+        <textarea id="stSrtSource" rows="2" placeholder="ឬបិទភ្ជាប់អត្ថបទដើម្បីបំប្លែងជា .SRT..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea>
         <button onclick="runStudioSrt()" class="w-full py-2.5 rounded-xl bg-purple-500 text-white font-bold text-xs">⚡ បង្កើត .SRT ពីអត្ថបទ</button>`;
     }
   };
