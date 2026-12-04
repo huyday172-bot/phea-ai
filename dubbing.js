@@ -1,4 +1,4 @@
-// PHEA AI - LOCAL OCR + GPT-4o SPELLFIX + 10 REALISTIC VOICES + FULL AUTO-RETRY DUB
+// PHEA AI - KHMER 4.0.0_BEST OCR + GPT-4o SPELLFIX + UNLIMITED GPT-4o AUDIO DUB
 (function () {
   let dubFile = null, dubStop = false, tessWorker = null;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -6,16 +6,14 @@
   const fmtT = (t) => { const s = Math.max(0, Math.floor(t)), ms = Math.floor((t - s) * 1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor((s%3600)/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
 
   const PRO_VOICES = [
-    ["Leda", "👩 Leda (ស្រី — និទានរឿងទន់ភ្លន់)"],
-    ["Aoede", "👩 Aoede (ស្រី — កក់ក្ដៅ ធម្មជាតិ)"],
-    ["Kore", "👩 Kore (ស្រី — ច្បាស់លាស់ ម៉ឺងម៉ាត់)"],
-    ["Zephyr", "👩 Zephyr (ស្រី — វ័យក្មេង ស្រស់ស្រាយ)"],
-    ["Despina", "👩 Despina (ស្រី — ស្រទន់ មនោសញ្ចេតនា)"],
-    ["Orus", "👨 Orus (ប្រុស — និទានរឿងជ្រៅ ច្បាស់)"],
-    ["Puck", "👨 Puck (ប្រុស — វ័យក្មេង រស់រវើក)"],
-    ["Charon", "👨 Charon (ប្រុស — សំឡេងធំ ធ្ងន់ ចាស់ទុំ)"],
-    ["Fenrir", "👨 Fenrir (ប្រុស — ស្វាហាប់ ខ្លាំងក្លា)"],
-    ["Enceladus", "👨 Enceladus (ប្រុស — ស្ងប់ស្ងាត់ កំសត់)"]
+    ["gpt:nova", "♾️ Nova (ស្រី — GPT-4o Unlimited)"],
+    ["gpt:shimmer", "♾️ Shimmer (ស្រី ទន់ភ្លន់ — Unlimited)"],
+    ["gpt:alloy", "♾️ Alloy (ស្រី ធម្មជាតិ — Unlimited)"],
+    ["gpt:onyx", "♾️ Onyx (ប្រុស ធំជ្រៅ — Unlimited)"],
+    ["gpt:echo", "♾️ Echo (ប្រុស ច្បាស់ — Unlimited)"],
+    ["gpt:fable", "♾️ Fable (និទានរឿង — Unlimited)"],
+    ["Leda", "👩 Leda (Gemini — មានកូតាប្រចាំថ្ងៃ)"],
+    ["Orus", "👨 Orus (Gemini — មានកូតាប្រចាំថ្ងៃ)"]
   ];
 
   function loadTess() {
@@ -69,19 +67,19 @@
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
     for (let i = 0; i < d.length; i += 4) {
       const lum = (d[i]*77 + d[i+1]*150 + d[i+2]*29) >> 8;
-      const v = lum > 180 ? 0 : 255;
+      const v = lum > 175 ? 0 : 255;
       d[i] = d[i+1] = d[i+2] = v;
     }
     ctx.putImageData(img, 0, 0);
   }
 
   async function fixChunkWithSuperAi(chunkText) {
-    const prompt = `You are a master Khmer linguist (Chuon Nath Khmer Dictionary). Fix broken Khmer OCR spelling, missing vowels, subscripts (ជើង), and remove garbage symbols in this .SRT chunk so it reads as 100% natural, accurate Khmer. STRICT RULES:\n1. Keep EVERY index and timestamp (00:00:00,000 --> 00:00:00,000) 100% UNCHANGED.\n2. Output ONLY raw corrected .SRT:\n\n${chunkText}`;
+    const prompt = `You are a master Khmer linguist (Chuon Nath Khmer Dictionary). Fix EVERY Khmer OCR spelling error, missing vowels, and subscripts (ជើង) in this .SRT chunk so it is 100% grammatically accurate Khmer. Keep EVERY index and timestamp 100% UNCHANGED. Output ONLY raw .SRT:\n\n${chunkText}`;
     try {
       const r = await fetch("https://text.pollinations.ai/openai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }], temperature: 0.2 })
+        body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }], temperature: 0.1 })
       });
       if (r.ok) {
         const j = await r.json();
@@ -92,6 +90,27 @@
     const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "studio", message: prompt });
     if (res.user) { state.user = res.user; updateUserUI(); }
     return (res.reply || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+  }
+
+  // Fetch audio ArrayBuffer from GPT-4o Audio (Unlimited) or Gemini TTS
+  async function fetchTtsBuffer(text, voice) {
+    if (voice.startsWith("gpt:")) {
+      const vName = voice.split(":")[1] || "nova";
+      const prompt = `Read this Khmer text aloud naturally and clearly, word for word, without adding any extra words: ${text}`;
+      const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai-audio&voice=${vName}`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("GPT-4o Audio Busy");
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength < 500) throw new Error("Empty Audio");
+      return buf;
+    } else {
+      const res = await apiCall("/api/ai/tts", { accountId: state.user?.accountId || "", text, voiceName: voice });
+      if (res.user) { state.user = res.user; updateUserUI(); }
+      if (!res.audioBase64) throw new Error("No Gemini Audio");
+      const bin = atob(res.audioBase64), arr = new Uint8Array(bin.length);
+      for (let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+      return arr.buffer;
+    }
   }
 
   window.onDubFilePick = function (e) {
@@ -116,9 +135,11 @@
     if (!dubFile || !vid.src) return showToast("សូមជ្រើសវីដេអូពី Files ជាមុនសិន!");
     dubStop = false;
     try {
-      st.textContent = "⏳ កំពុងបើកម៉ាស៊ីន Local OCR ខ្មែរ...";
+      st.textContent = "⏳ កំពុងបើកម៉ាស៊ីន Khmer OCR 4.0.0_best...";
       await loadTess();
-      if (!tessWorker) tessWorker = await window.Tesseract.createWorker("khm");
+      if (!tessWorker) {
+        tessWorker = await window.Tesseract.createWorker("khm", 1, { langPath: "https://tessdata.projectnaptha.com/4.0.0_best" });
+      }
     } catch (err) { return (st.textContent = "⚠️ " + err.message); }
 
     try { vid.muted = true; await vid.play(); await wait(120); vid.pause(); } catch (_) {}
@@ -139,8 +160,8 @@
       await wait(50);
 
       const cy = Math.floor(vid.videoHeight * 0.77), ch = vid.videoHeight - cy;
-      c.width = Math.min(960, vid.videoWidth || 640);
-      c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 120;
+      c.width = Math.min(1400, (vid.videoWidth || 640) * 2);
+      c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 200;
       ctx.drawImage(vid, 0, cy, vid.videoWidth, ch, 0, 0, c.width, c.height);
 
       const fp = getFp(c, tc, tctx);
@@ -155,7 +176,7 @@
       boostContrast(c, ctx);
       const dataUrl = c.toDataURL("image/png");
       if (prevImg) { prevImg.src = dataUrl; prevImg.classList.remove("hidden"); }
-      st.textContent = `👁️ Local OCR ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
+      st.textContent = `👁️ OCR Best ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
 
       try {
         const { data } = await tessWorker.recognize(dataUrl);
@@ -182,7 +203,7 @@
     if (!raw) return showToast("មិនមានអក្សរ .SRT សម្រាប់កែទេ!");
     dubStop = false;
     const blocks = raw.replace(/\r\n/g, "\n").split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
-    const size = 12, total = Math.ceil(blocks.length / size), out = [...blocks];
+    const size = 10, total = Math.ceil(blocks.length / size), out = [...blocks];
 
     for (let c = 0; c < total; c++) {
       if (dubStop) break;
@@ -202,13 +223,12 @@
       }
       if (c < total - 1 && !dubStop) await wait(600);
     }
-    st.textContent = "✅ កែអក្ខរាវិរុទ្ធរួចរាល់! ឥឡូវរើសតួអង្គ រួចចុច «🎙️ ៣. សំឡេងពេញ»។";
+    st.textContent = "✅ កែអក្ខរាវិរុទ្ធរួចរាល់! ឥឡូវចុច «🎙️ ៣. សំឡេងពេញ»។";
   };
 
-  // SEQUENTIAL WITH SMART AUTO-RETRY (NEVER DROPS CLIPS!)
   window.runAutoDubSync = async function () {
     const raw = document.getElementById("dubSrtBox")?.value?.trim();
-    const voice = document.getElementById("stVoiceName")?.value || "Leda";
+    const voice = document.getElementById("stVoiceName")?.value || "gpt:nova";
     const st = document.getElementById("dubStatus"), out = document.getElementById("dubAudioOut");
     if (!raw) return showToast("សូមស្កេនវីដេអូ ឬបញ្ចូល .SRT ជាមុនសិន!");
     const blocks = raw.replace(/\r\n/g, "\n").split(/\n\n+/).map((b) => {
@@ -224,38 +244,33 @@
     const SR = 24000, AudioCtx = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioCtx();
     const clips = []; let maxEnd = blocks[blocks.length - 1].end + 2;
+    const label = voice.replace("gpt:", "");
 
     for (let i = 0; i < blocks.length; i++) {
       if (dubStop) break;
-      let ok = false;
-      for (let attempt = 0; attempt < 4 && !dubStop; attempt++) {
+      for (let attempt = 0; attempt < 3 && !dubStop; attempt++) {
         st.textContent = attempt === 0
-          ? `🎙️ ${voice} កំពុងនិយាយឃ្លា ${i+1}/${blocks.length} (បាន ${clips.length} ឃ្លា)...`
-          : `⏳ ឃ្លា ${i+1} ជាប់ណែន កំពុងព្យាយាមម្ដងទៀត (${attempt}/3)...`;
+          ? `🎙️ ${label} កំពុងនិយាយឃ្លា ${i+1}/${blocks.length} (បាន ${clips.length} ឃ្លា)...`
+          : `⏳ ឃ្លា ${i+1} កំពុងសាកម្ដងទៀត (${attempt}/2)...`;
         try {
-          const res = await apiCall("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice });
-          if (res.user) { state.user = res.user; updateUserUI(); }
-          if (res.audioBase64) {
-            const bin = atob(res.audioBase64), arr = new Uint8Array(bin.length);
-            for (let j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
-            const dec = await ctx.decodeAudioData(arr.buffer);
-            const ch0 = dec.getChannelData(0), ratio = dec.sampleRate / SR, len = Math.floor(ch0.length / ratio);
-            const pcm = new Float32Array(len);
-            for (let j = 0; j < len; j++) pcm[j] = ch0[Math.floor(j * ratio)];
-            clips.push({ start: blocks[i].start, pcm });
-            maxEnd = Math.max(maxEnd, blocks[i].start + len / SR + 0.5);
-            ok = true; break;
-          }
+          const buf = await fetchTtsBuffer(blocks[i].text, voice);
+          const dec = await ctx.decodeAudioData(buf);
+          const ch0 = dec.getChannelData(0), ratio = dec.sampleRate / SR, len = Math.floor(ch0.length / ratio);
+          const pcm = new Float32Array(len);
+          for (let j = 0; j < len; j++) pcm[j] = ch0[Math.floor(j * ratio)];
+          clips.push({ start: blocks[i].start, pcm });
+          maxEnd = Math.max(maxEnd, blocks[i].start + len / SR + 0.5);
+          break;
         } catch (err) {
           if (err.data?.needUpgrade) { dubStop = true; openVipModal(); break; }
+          await wait(2500 * (attempt + 1));
         }
-        await wait(3000 * (attempt + 1)); // Wait 3s, 6s, 9s before retry
       }
-      if (ok && !dubStop && i < blocks.length - 1) await wait(1600); // Safe pace so Google doesn't block
+      if (!dubStop && i < blocks.length - 1) await wait(1500);
     }
     try { await ctx.close(); } catch (_) {}
 
-    if (!clips.length) return (st.textContent = "⚠️ មិនអាចបង្កើតសំឡេង AI បានទេ!");
+    if (!clips.length) return (st.textContent = "⚠️ មិនអាចបង្កើតសំឡេងបានទេ សូមសាកប្ដូរតួអង្គផ្សេង!");
     const timeline = new Float32Array(Math.ceil(maxEnd * SR));
     clips.forEach((c) => {
       const off = Math.floor(c.start * SR);
@@ -264,17 +279,32 @@
       }
     });
     const url = URL.createObjectURL(encodeWavBlob(timeline, SR));
-    out.innerHTML = `<audio controls src="${url}" class="w-full"></audio><a href="${url}" download="phea-dub-${voice}.wav" class="block text-center py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs mt-2">📥 ទាញយកសំឡេង Sync វីដេអូ (.WAV)</a>`;
-    st.textContent = `✅ រួចរាល់! ${voice} បានបញ្ចូលសំឡេង ${clips.length}/${blocks.length} ឃ្លា ចប់ដើមចប់ចុង!`;
+    out.innerHTML = `<audio controls src="${url}" class="w-full"></audio><a href="${url}" download="phea-dub-${label}.wav" class="block text-center py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs mt-2">📥 ទាញយកសំឡេង Sync វីដេអូ (.WAV)</a>`;
+    st.textContent = `✅ រួចរាល់! ${label} បានបញ្ចូលសំឡេង ${clips.length}/${blocks.length} ឃ្លា!`;
   };
 
   window.stopDubJob = () => { dubStop = true; showToast("⏹️ កំពុងឈប់..."); };
+
+  // Also upgrade single TTS button to support GPT-4o Unlimited voices
+  const origTts = window.runStudioTts;
+  window.runStudioTts = async function () {
+    const voice = document.getElementById("stVoiceName")?.value || "";
+    if (!voice.startsWith("gpt:")) return origTts ? origTts() : null;
+    const text = document.getElementById("stTtsText")?.value?.trim();
+    if (!text) return showToast("សូមបញ្ចូលអត្ថបទ!");
+    const out = document.getElementById("stTtsResult");
+    out.innerHTML = `<div class="text-xs text-amber-300 animate-pulse">🎙️ GPT-4o (${voice.split(":")[1]}) កំពុងបង្កើតសំឡេង Unlimited...</div>`;
+    try {
+      const buf = await fetchTtsBuffer(text, voice);
+      const url = URL.createObjectURL(new Blob([buf], { type: "audio/mpeg" }));
+      out.innerHTML = `<audio controls src="${url}" class="w-full"></audio><a href="${url}" download="phea-${voice.split(":")[1]}.mp3" class="inline-block px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs mt-1">📥 ទាញយកសំឡេង (.MP3)</a>`;
+    } catch (err) { out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`; }
+  };
 
   const origOpen = window.openStudioTool;
   window.openStudioTool = function (tool) {
     if (origOpen) origOpen(tool);
     if (tool === "khmerVoice") {
-      // Upgrade Voice Dropdown to 10 Realistic Human-like Voices!
       const sel = document.getElementById("stVoiceName");
       if (sel) sel.innerHTML = PRO_VOICES.map(([v, label]) => `<option value="${v}">${label}</option>`).join("");
 
@@ -282,7 +312,7 @@
       if (!box || document.getElementById("dubSection")) return;
       box.insertAdjacentHTML("beforeend", `
         <div id="dubSection" class="mt-4 pt-4 border-t border-slate-700 space-y-2.5">
-          <h4 class="font-bold text-xs text-cyan-300">🎬 Local OCR + GPT-4o + 10 តួអង្គ Auto-Dub</h4>
+          <h4 class="font-bold text-xs text-cyan-300">🎬 OCR Best + GPT-4o Audio Unlimited</h4>
           <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden">
             📁 ជ្រើសវីដេអូ (MP4) ឬ ឯកសារ .SRT ពី Files
             <input type="file" onchange="onDubFilePick(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
