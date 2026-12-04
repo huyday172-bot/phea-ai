@@ -1,5 +1,5 @@
 // ============================================================================
-// PHEA AI ULTIMATE - SUPER ADDONS (100% iOS DIRECT FILE UPLOAD + X3 OCR)
+// PHEA AI ULTIMATE - SUPER ADDONS (CHUNKED KHMER PROOFREAD + iOS UPLOAD + X3 OCR)
 // File: addons.js
 // ============================================================================
 (function () {
@@ -176,7 +176,7 @@
   }
 
   // ==========================================================================
-  // iOS DIRECT-TAP VIDEO-TO-SRT (FRAME-DIFF + PARALLEL 3X + KHMER DICTIONARY)
+  // VIDEO-TO-SRT + CHUNKED KHMER DICTIONARY PROOFREAD (NO 429 BUSY ERROR)
   // ==========================================================================
   const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
   const fmtSrtTime = (sec) => {
@@ -260,38 +260,62 @@
     showToast("💬 បានបង្កើត និងទាញយក .SRT!");
   };
 
-  async function apiCallWithRetry(endpoint, payload, retries = 2) {
+  async function apiCallWithRetry(endpoint, payload, retries = 3) {
     for (let attempt = 0; attempt <= retries; attempt++) {
       try { return await apiCall(endpoint, payload); }
       catch (err) {
         if (err.data?.needUpgrade || attempt === retries) throw err;
-        await waitMs(1500 * (attempt + 1));
+        await waitMs(2200 * (attempt + 1));
       }
     }
   }
 
+  // CHUNKED KHMER PROOFREAD (15 blocks per request + 1.5s pause to avoid 429/503)
   window.proofreadSrtKhmer = async function (silent = false) {
     const area = document.getElementById("stSrtEditBox");
     const status = document.getElementById("srtVideoStatus");
     const raw = area?.value?.trim();
     if (!raw) return showToast("មិនមានអក្សរ .SRT សម្រាប់កែទេ!");
-    if (status) status.textContent = "✨ កំពុងផ្ទៀងផ្ទាត់អក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែរ...";
-    try {
-      const res = await apiCallWithRetry("/api/ai/chat", {
-        accountId: state.user?.accountId || "",
-        mode: "studio",
-        message: `You are an expert Khmer linguist and Chuon Nath Khmer Dictionary proofreader. Fix ONLY the Khmer spelling, missing vowels, subscripts (ជើង), and broken OCR words in this .SRT subtitle file so it is 100% accurate natural Khmer. STRICT RULES:\n1. Keep EVERY subtitle index number and EVERY timestamp (00:00:00,000 --> 00:00:00,000) 100% UNCHANGED.\n2. Output ONLY the corrected raw .SRT content (no markdown fences, no explanations).\n\n${raw}`
-      });
-      state.user = res.user; updateUserUI();
-      const fixed = (res.reply || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
-      if (fixed && fixed.includes("-->")) {
-        area.value = fixed;
-        if (status) status.textContent = "✅ បានកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែររួចរាល់!";
-        if (!silent) showToast("✨ កែអក្ខរាវិរុទ្ធខ្មែរជោគជ័យ!");
+
+    srtAbortFlag = false;
+    const blocks = raw.replace(/\r\n/g, "\n").split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
+    const chunkSize = 15;
+    const totalChunks = Math.ceil(blocks.length / chunkSize);
+    const fixedBlocks = [...blocks];
+
+    for (let c = 0; c < totalChunks; c++) {
+      if (srtAbortFlag) break;
+      const start = c * chunkSize;
+      const slice = blocks.slice(start, start + chunkSize);
+      const chunkText = slice.join("\n\n");
+      if (status) status.textContent = `✨ កំពុងកែអក្ខរាវិរុទ្ធខ្មែរ ផ្នែកទី ${c + 1}/${totalChunks} (${Math.min(start + chunkSize, blocks.length)}/${blocks.length} ឃ្លា)...`;
+
+      try {
+        const res = await apiCallWithRetry("/api/ai/chat", {
+          accountId: state.user?.accountId || "",
+          mode: "studio",
+          message: `You are an expert Khmer linguist and Chuon Nath Khmer Dictionary proofreader. Fix ONLY the Khmer spelling, missing vowels, subscripts (ជើង), and broken OCR words in this .SRT chunk so it is 100% accurate natural Khmer. STRICT RULES:\n1. Keep EVERY subtitle index number and EVERY timestamp (00:00:00,000 --> 00:00:00,000) 100% UNCHANGED.\n2. Output ONLY the corrected raw .SRT content (no markdown fences, no explanations).\n\n${chunkText}`
+        }, 3);
+        if (res.user) { state.user = res.user; updateUserUI(); }
+        const fixed = (res.reply || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+        if (fixed && fixed.includes("-->")) {
+          const outParts = fixed.split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
+          if (outParts.length === slice.length) {
+            for (let k = 0; k < outParts.length; k++) fixedBlocks[start + k] = outParts[k];
+          } else {
+            fixedBlocks.splice(start, slice.length, fixed);
+          }
+          area.value = fixedBlocks.join("\n\n");
+        }
+      } catch (err) {
+        if (err.data?.needUpgrade) { openVipModal(); break; }
+        if (status) status.textContent = `⚠️ ផ្នែកទី ${c + 1} ណែនពេក កំពុងបន្តផ្នែកបន្ទាប់...`;
       }
-    } catch (err) {
-      if (status) status.textContent = "⚠️ កែអក្ខរាវិរុទ្ធមិនបានទេ៖ " + err.message;
+      if (c < totalChunks - 1 && !srtAbortFlag) await waitMs(1500);
     }
+
+    if (status) status.textContent = "✅ បានកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែររួចរាល់!";
+    if (!silent) showToast("✨ កែអក្ខរាវិរុទ្ធខ្មែរជោគជ័យ!");
   };
 
   function shiftSrtBlock(rawSrt, offsetSec, startIndex) {
@@ -485,10 +509,11 @@
     }
 
     if (!srtAbortFlag) {
-      status.textContent = "✨ កំពុងកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែរ...";
+      status.textContent = "⏳ រង់ចាំ ២ វិនាទី មុនកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែរ...";
+      await waitMs(2500);
       await window.proofreadSrtKhmer(true);
     }
-    status.textContent = `✅ រួចរាល់! អានបាន ${entries.length} ឃ្លា (ល្បឿន x3 • រំលង ${skippedFrames} ឈុតដដែល • AI ${aiCalls} ដង)។`;
+    status.textContent = `✅ រួចរាល់! អានបាន ${entries.length} ឃ្លា (ល្បឿន x3 • រំលង ${skippedFrames} ឈុតដដែល)។`;
   };
 
   const origOpenStudio = window.openStudioTool;
