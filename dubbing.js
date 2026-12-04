@@ -1,4 +1,4 @@
-// PHEA AI - SMART LOCAL OCR + AI SPELLFIX + FAST 2X AUTO-DUB (LEDA/ORUS)
+// PHEA AI - LOCAL OCR + SUPER AI SPELLFIX (GPT-4o / FALLBACK) + AUTO-DUB x2
 (function () {
   let dubFile = null, dubStop = false, tessWorker = null;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,6 +62,33 @@
     ctx.putImageData(img, 0, 0);
   }
 
+  // SUPER AI PROOFREADER: GPT-4o (Free, No Limit) -> Fallback to PHEA Server
+  async function fixChunkWithSuperAi(chunkText) {
+    const prompt = `You are a master Khmer linguist (Chuon Nath Khmer Dictionary). Fix broken Khmer OCR spelling, missing vowels, subscripts (ជើង), and remove random garbage text in this .SRT chunk so it reads as 100% natural, accurate Khmer. STRICT RULES:\n1. Keep EVERY index number and timestamp (00:00:00,000 --> 00:00:00,000) 100% UNCHANGED.\n2. Output ONLY the raw corrected .SRT content (no markdown, no explanation).\n\n${chunkText}`;
+    // Engine 1: Pollinations OpenAI (GPT-4o) - No Gemini 429 limit!
+    try {
+      const r = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai",
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.2
+        })
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const txt = (j.choices?.[0]?.message?.content || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+        if (txt && txt.includes("-->")) return txt;
+      }
+    } catch (_) {}
+
+    // Engine 2: Fallback to PHEA AI Server
+    const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", mode: "studio", message: prompt });
+    if (res.user) { state.user = res.user; updateUserUI(); }
+    return (res.reply || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+  }
+
   window.onDubFilePick = function (e) {
     const f = e.target.files?.[0]; if (!f) return;
     dubFile = f;
@@ -75,7 +102,7 @@
       if (vid.src && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
       vid.src = URL.createObjectURL(f); vid.load();
       vid.classList.remove("hidden");
-      st.textContent = `✅ បានជ្រើស៖ ${f.name} — ចុច «១. ស្កេន Local OCR»!`;
+      st.textContent = `✅ បានជ្រើស៖ ${f.name} — ចុច «១. ស្កេន OCR»!`;
     }
   };
 
@@ -108,7 +135,6 @@
       await new Promise((r) => { const d = () => { vid.removeEventListener("seeked", d); r(); }; vid.addEventListener("seeked", d); setTimeout(d, 1500); });
       await wait(50);
 
-      // Tight crop bottom 23% to avoid top background noise
       const cy = Math.floor(vid.videoHeight * 0.77), ch = vid.videoHeight - cy;
       c.width = Math.min(960, vid.videoWidth || 640);
       c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 120;
@@ -146,7 +172,7 @@
     }
 
     st.textContent = entries.length
-      ? `✅ អានបាន ${entries.length} ឃ្លា (រំលង ${skipped} ឈុតដដែល)! ចុច «✨ ២. កែអក្ខរាវិរុទ្ធ» មុនបញ្ចូលសំឡេង។`
+      ? `✅ អានបាន ${entries.length} ឃ្លា (រំលង ${skipped} ឈុតដដែល)! ចុច «✨ ២. កែអក្ខរាវិរុទ្ធ»។`
       : "⚠️ រកមិនឃើញអក្សរទេ!";
   };
 
@@ -156,32 +182,29 @@
     if (!raw) return showToast("មិនមានអក្សរ .SRT សម្រាប់កែទេ!");
     dubStop = false;
     const blocks = raw.replace(/\r\n/g, "\n").split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
-    const size = 20, total = Math.ceil(blocks.length / size), out = [...blocks];
+    const size = 12, total = Math.ceil(blocks.length / size), out = [...blocks];
 
     for (let c = 0; c < total; c++) {
       if (dubStop) break;
       const start = c * size, slice = blocks.slice(start, start + size);
-      st.textContent = `✨ AI កំពុងកែអក្ខរាវិរុទ្ធខ្មែរ ផ្នែក ${c+1}/${total}...`;
-      try {
-        const res = await apiCall("/api/ai/chat", {
-          accountId: state.user?.accountId || "", mode: "studio",
-          message: `Fix broken Khmer OCR spelling and remove random garbage symbols in this .SRT chunk using accurate Chuon Nath Khmer Dictionary. Keep EVERY index and timestamp 100% unchanged. Output ONLY raw .SRT:\n\n${slice.join("\n\n")}`
-        });
-        if (res.user) { state.user = res.user; updateUserUI(); }
-        const fixed = (res.reply || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
-        if (fixed.includes("-->")) {
-          const parts = fixed.split(/\n\n+/).map((x) => x.trim()).filter(Boolean);
-          if (parts.length === slice.length) parts.forEach((p, k) => { out[start + k] = p; });
-          else out.splice(start, slice.length, fixed);
-          area.value = out.join("\n\n");
+      st.textContent = `🚀 GPT-4o កំពុងកែអក្ខរាវិរុទ្ធខ្មែរ ផ្នែក ${c+1}/${total}...`;
+      for (let retry = 0; retry < 2; retry++) {
+        try {
+          const fixed = await fixChunkWithSuperAi(slice.join("\n\n"));
+          if (fixed && fixed.includes("-->")) {
+            const parts = fixed.split(/\n\n+/).map((x) => x.trim()).filter(Boolean);
+            if (parts.length === slice.length) parts.forEach((p, k) => { out[start + k] = p; });
+            else out.splice(start, slice.length, fixed);
+            area.value = out.join("\n\n");
+          }
+          break;
+        } catch (err) {
+          if (retry === 0) await wait(2000);
         }
-      } catch (err) {
-        st.textContent = `⚠️ ផ្នែក ${c+1} ណែន កំពុងរង់ចាំ...`;
-        await wait(3000);
       }
-      if (c < total - 1 && !dubStop) await wait(1800);
+      if (c < total - 1 && !dubStop) await wait(600);
     }
-    st.textContent = "✅ កែអក្ខរាវិរុទ្ធខ្មែររួចរាល់! ឥឡូវចុច «🎙️ ៣. បញ្ចូលសំឡេង x2»។";
+    st.textContent = "✅ GPT-4o កែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែររួចរាល់! ចុច «🎙️ ៣. សំឡេង x2»។";
   };
 
   window.runAutoDubSync = async function () {
@@ -203,7 +226,6 @@
     const ctx = new AudioCtx();
     const clips = []; let maxEnd = blocks[blocks.length - 1].end + 2;
 
-    // Parallel 2x TTS for 2x faster generation
     for (let i = 0; i < blocks.length; i += 2) {
       if (dubStop) break;
       const pair = blocks.slice(i, i + 2);
@@ -253,7 +275,7 @@
       if (!box || document.getElementById("dubSection")) return;
       box.insertAdjacentHTML("beforeend", `
         <div id="dubSection" class="mt-4 pt-4 border-t border-slate-700 space-y-2.5">
-          <h4 class="font-bold text-xs text-cyan-300">🎬 Local OCR + កែអក្ខរាវិរុទ្ធ + Auto-Dub x2</h4>
+          <h4 class="font-bold text-xs text-cyan-300">🎬 Local OCR + GPT-4o កែអក្ខរាវិរុទ្ធ + Auto-Dub x2</h4>
           <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden">
             📁 ជ្រើសវីដេអូ (MP4) ឬ ឯកសារ .SRT ពី Files
             <input type="file" onchange="onDubFilePick(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
