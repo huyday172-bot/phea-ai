@@ -1,5 +1,5 @@
 // ============================================================================
-// PHEA AI ULTIMATE - SUPER ADDONS (CHUNKED KHMER PROOFREAD + iOS UPLOAD + X3 OCR)
+// PHEA AI ULTIMATE - SUPER ADDONS (GRID SHEET OCR 10X + CHUNKED PROOFREAD)
 // File: addons.js
 // ============================================================================
 (function () {
@@ -176,7 +176,7 @@
   }
 
   // ==========================================================================
-  // VIDEO-TO-SRT + CHUNKED KHMER DICTIONARY PROOFREAD (NO 429 BUSY ERROR)
+  // GRID SHEET OCR (10 FRAMES IN 1 IMAGE = 10X FASTER + KHMER DICTIONARY)
   // ==========================================================================
   const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
   const fmtSrtTime = (sec) => {
@@ -270,31 +270,25 @@
     }
   }
 
-  // CHUNKED KHMER PROOFREAD (15 blocks per request + 1.5s pause to avoid 429/503)
   window.proofreadSrtKhmer = async function (silent = false) {
     const area = document.getElementById("stSrtEditBox");
     const status = document.getElementById("srtVideoStatus");
     const raw = area?.value?.trim();
     if (!raw) return showToast("មិនមានអក្សរ .SRT សម្រាប់កែទេ!");
-
     srtAbortFlag = false;
     const blocks = raw.replace(/\r\n/g, "\n").split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
-    const chunkSize = 15;
-    const totalChunks = Math.ceil(blocks.length / chunkSize);
+    const chunkSize = 15, totalChunks = Math.ceil(blocks.length / chunkSize);
     const fixedBlocks = [...blocks];
 
     for (let c = 0; c < totalChunks; c++) {
       if (srtAbortFlag) break;
-      const start = c * chunkSize;
-      const slice = blocks.slice(start, start + chunkSize);
-      const chunkText = slice.join("\n\n");
-      if (status) status.textContent = `✨ កំពុងកែអក្ខរាវិរុទ្ធខ្មែរ ផ្នែកទី ${c + 1}/${totalChunks} (${Math.min(start + chunkSize, blocks.length)}/${blocks.length} ឃ្លា)...`;
-
+      const start = c * chunkSize, slice = blocks.slice(start, start + chunkSize);
+      if (status) status.textContent = `✨ កំពុងកែអក្ខរាវិរុទ្ធខ្មែរ ផ្នែកទី ${c + 1}/${totalChunks}...`;
       try {
         const res = await apiCallWithRetry("/api/ai/chat", {
           accountId: state.user?.accountId || "",
           mode: "studio",
-          message: `You are an expert Khmer linguist and Chuon Nath Khmer Dictionary proofreader. Fix ONLY the Khmer spelling, missing vowels, subscripts (ជើង), and broken OCR words in this .SRT chunk so it is 100% accurate natural Khmer. STRICT RULES:\n1. Keep EVERY subtitle index number and EVERY timestamp (00:00:00,000 --> 00:00:00,000) 100% UNCHANGED.\n2. Output ONLY the corrected raw .SRT content (no markdown fences, no explanations).\n\n${chunkText}`
+          message: `You are an expert Khmer Chuon Nath Dictionary proofreader. Fix ONLY Khmer spelling, vowels, and subscripts (ជើង) in this .SRT chunk. Keep EVERY index and timestamp 100% UNCHANGED. Output ONLY raw .SRT:\n\n${slice.join("\n\n")}`
         }, 3);
         if (res.user) { state.user = res.user; updateUserUI(); }
         const fixed = (res.reply || "").normalize("NFC").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
@@ -302,18 +296,14 @@
           const outParts = fixed.split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
           if (outParts.length === slice.length) {
             for (let k = 0; k < outParts.length; k++) fixedBlocks[start + k] = outParts[k];
-          } else {
-            fixedBlocks.splice(start, slice.length, fixed);
-          }
+          } else fixedBlocks.splice(start, slice.length, fixed);
           area.value = fixedBlocks.join("\n\n");
         }
       } catch (err) {
         if (err.data?.needUpgrade) { openVipModal(); break; }
-        if (status) status.textContent = `⚠️ ផ្នែកទី ${c + 1} ណែនពេក កំពុងបន្តផ្នែកបន្ទាប់...`;
       }
       if (c < totalChunks - 1 && !srtAbortFlag) await waitMs(1500);
     }
-
     if (status) status.textContent = "✅ បានកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែររួចរាល់!";
     if (!silent) showToast("✨ កែអក្ខរាវិរុទ្ធខ្មែរជោគជ័យ!");
   };
@@ -399,6 +389,7 @@
     }
   };
 
+  // GRID SHEET OCR: Stacks 10 changed subtitle strips into 1 image -> 10x faster!
   window.runVideoOcrToSrt = async function () {
     const file = selectedSrtFile || document.getElementById("srtVideoFile")?.files?.[0];
     if (!file) return showToast("សូមចុចជ្រើសវីដេអូជាមុនសិន!");
@@ -407,67 +398,103 @@
     const status = document.getElementById("srtVideoStatus");
     const video = document.getElementById("srtPreviewVideo");
     srtAbortFlag = false;
-    status.textContent = "⚡ កំពុងត្រៀមវីដេអូដើម្បីស្កេនរកឈុតប្ដូរអក្សរ...";
+    status.textContent = "🚀 កំពុងត្រៀមវីដេអូសម្រាប់ Grid Sheet OCR (10x)...";
 
     if (!video.src) { video.src = URL.createObjectURL(file); video.load(); }
     if (video.readyState < 1) {
       await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; setTimeout(res, 4000); });
     }
-
     const duration = video.duration || 0;
     if (!duration) { status.textContent = "⚠️ សូមចុច Play វីដេអូ ១ វិនាទី រួចចុចស្កេនម្ដងទៀត!"; return; }
 
-    const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    const stripCanvas = document.createElement("canvas"), stripCtx = stripCanvas.getContext("2d");
     const tinyCanvas = document.createElement("canvas");
     tinyCanvas.width = 64; tinyCanvas.height = 24;
     const tinyCtx = tinyCanvas.getContext("2d", { willReadFrequently: true });
 
+    const BATCH_SIZE = 10;
     const entries = [];
     let batch = [];
     let lastFp = null;
     let aiCalls = 0;
     let skippedFrames = 0;
 
-    async function flushBatch3x() {
+    async function flushGridSheet10x() {
       if (!batch.length) return;
       const cur = batch;
       batch = [];
-      status.textContent = `👁️ អានល្បឿន x3 (${cur.length} ឈុតព្រមគ្នា) • រំលង ${skippedFrames} ឈុតដដែល • បាន ${entries.length} ឃ្លា...`;
-      const texts = await Promise.all(
-        cur.map(async (kf) => {
-          aiCalls++;
-          try {
-            const res = await apiCallWithRetry("/api/ai/chat", {
-              accountId: state.user?.accountId || "",
-              mode: "vision",
-              imageBase64: kf.base64,
-              imageMimeType: "image/jpeg",
-              message: "Transcribe ONLY the exact visible subtitle text in this image. If Khmer, use accurate Khmer Chuon Nath dictionary spelling, subscripts (ជើង), and vowels. Ignore logos/watermarks. If no subtitle, reply ONLY: NONE"
-            }, 2);
-            if (res.user) { state.user = res.user; updateUserUI(); }
-            const txt = (res.reply || "").normalize("NFC").replace(/[*#`]/g, "").trim();
-            return (txt && !/^NONE$/i.test(txt) && txt.length >= 2) ? txt : "";
-          } catch (err) {
-            if (err.data?.needUpgrade) { srtAbortFlag = true; openVipModal(); }
-            return "";
-          }
-        })
-      );
+      aiCalls++;
+      status.textContent = `🚀 កំពុងផ្ញើរូប Grid ទី #${aiCalls} (${cur.length} ឈុតក្នុង ១ រូប) • បាន ${entries.length} ឃ្លា...`;
+
+      // Stitch all strips vertically into 1 tall image with yellow [1]..[10] badges
+      const w = cur[0].img.width;
+      const h = cur[0].img.height;
+      const gridCanvas = document.createElement("canvas");
+      gridCanvas.width = w;
+      gridCanvas.height = h * cur.length;
+      const gCtx = gridCanvas.getContext("2d");
+
       cur.forEach((kf, idx) => {
-        const txt = texts[idx];
-        if (!txt) return;
-        const prev = entries[entries.length - 1];
-        if (prev && isSimilarSubtitle(prev.text, txt)) {
-          prev.end = kf.end;
-          if (txt.length > prev.text.length) prev.text = txt;
-        } else {
-          if (prev && prev.end > kf.start) prev.end = kf.start;
-          entries.push({ start: kf.start, end: kf.end, text: txt });
-        }
+        const y = idx * h;
+        gCtx.drawImage(kf.img, 0, y);
+        // Red divider line
+        gCtx.fillStyle = "#ef4444";
+        gCtx.fillRect(0, y, w, 3);
+        // Yellow index badge [1]..[10]
+        gCtx.fillStyle = "#facc15";
+        gCtx.fillRect(4, y + 6, 46, 26);
+        gCtx.fillStyle = "#000000";
+        gCtx.font = "bold 18px sans-serif";
+        gCtx.fillText(`[${idx + 1}]`, 10, y + 25);
       });
-      if (entries.length) {
-        document.getElementById("stSrtEditBox").value = entries.map((e, i) => `${i + 1}\n${fmtSrtTime(e.start)} --> ${fmtSrtTime(e.end)}\n${e.text}`).join("\n\n");
+
+      const base64 = gridCanvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+      gridCanvas.width = 1; gridCanvas.height = 1; // Free iOS canvas RAM immediately
+
+      try {
+        const res = await apiCallWithRetry("/api/ai/chat", {
+          accountId: state.user?.accountId || "",
+          mode: "vision",
+          imageBase64: base64,
+          imageMimeType: "image/jpeg",
+          message: `This image contains ${cur.length} stacked video subtitle strips labeled [1] to [${cur.length}] on the left.\nRead the EXACT subtitle text in EACH strip. If Khmer, use 100% accurate Khmer Chuon Nath Dictionary spelling, vowels, and subscripts (ជើង), using context across the consecutive strips.\nSTRICT FORMAT (one line per strip, no extra text):\n[1] subtitle text or NONE\n[2] subtitle text or NONE\n...up to [${cur.length}]`
+        }, 3);
+        if (res.user) { state.user = res.user; updateUserUI(); }
+
+        const replyLines = (res.reply || "").normalize("NFC").split("\n");
+        const parsed = new Array(cur.length).fill("");
+        for (const line of replyLines) {
+          const m = line.match(/^\s*\[?(\d+)\]?[:.\-\s]+(.+)$/);
+          if (m) {
+            const idx = Number(m[1]) - 1;
+            const txt = m[2].replace(/[*#`]/g, "").trim();
+            if (idx >= 0 && idx < cur.length && txt && !/^NONE$/i.test(txt) && txt.length >= 2) {
+              parsed[idx] = txt;
+            }
+          }
+        }
+
+        cur.forEach((kf, idx) => {
+          const txt = parsed[idx];
+          if (!txt) return;
+          const prev = entries[entries.length - 1];
+          if (prev && isSimilarSubtitle(prev.text, txt)) {
+            prev.end = kf.end;
+            if (txt.length > prev.text.length) prev.text = txt;
+          } else {
+            if (prev && prev.end > kf.start) prev.end = kf.start;
+            entries.push({ start: kf.start, end: kf.end, text: txt });
+          }
+        });
+
+        if (entries.length) {
+          document.getElementById("stSrtEditBox").value = entries.map((e, i) => `${i + 1}\n${fmtSrtTime(e.start)} --> ${fmtSrtTime(e.end)}\n${e.text}`).join("\n\n");
+        }
+      } catch (err) {
+        if (err.data?.needUpgrade) { srtAbortFlag = true; openVipModal(); }
+        else status.textContent = `⚠️ Grid #${aiCalls} មានបញ្ហា៖ ${err.message}`;
       }
+      if (!srtAbortFlag) await waitMs(1200);
     }
 
     for (let t = 0.4; t < duration; t += stepSec) {
@@ -479,41 +506,41 @@
         setTimeout(done, 1500);
       });
 
-      const cropRatio = cropMode === "full" ? 0 : cropMode === "bottom50" ? 0.5 : 0.65;
+      const cropRatio = cropMode === "full" ? 0 : cropMode === "bottom50" ? 0.5 : 0.72;
       const cropY = Math.floor(video.videoHeight * cropRatio);
       const cropH = video.videoHeight - cropY;
-      canvas.width = Math.min(960, video.videoWidth || 640);
-      canvas.height = Math.floor((cropH / (video.videoWidth || 640)) * canvas.width) || 200;
-      ctx.drawImage(video, 0, cropY, video.videoWidth, cropH, 0, 0, canvas.width, canvas.height);
+      stripCanvas.width = Math.min(960, video.videoWidth || 640);
+      stripCanvas.height = Math.floor((cropH / (video.videoWidth || 640)) * stripCanvas.width) || 160;
+      stripCtx.drawImage(video, 0, cropY, video.videoWidth, cropH, 0, 0, stripCanvas.width, stripCanvas.height);
 
-      const fp = getFrameFingerprint(canvas, tinyCanvas, tinyCtx);
+      const fp = getFrameFingerprint(stripCanvas, tinyCanvas, tinyCtx);
       const diff = calcFrameDiff(fp, lastFp);
 
       if (lastFp && diff < 0.055) {
         skippedFrames++;
         if (batch.length) batch[batch.length - 1].end = Math.min(duration, t + stepSec);
         else if (entries.length) entries[entries.length - 1].end = Math.min(duration, t + stepSec);
-        status.textContent = `⚡ ស្កេនឈុតប្ដូរអក្សរ ${Math.floor(t)}/${Math.floor(duration)}s (រំលង ${skippedFrames} ឈុតដដែល)...`;
+        status.textContent = `⚡ ស្កេន ${Math.floor(t)}/${Math.floor(duration)}s (រំលង ${skippedFrames} ឈុតដដែល • ផ្គុំ ${batch.length}/${BATCH_SIZE})...`;
         continue;
       }
 
       lastFp = fp;
-      batch.push({ start: t, end: Math.min(duration, t + stepSec), base64: canvas.toDataURL("image/jpeg", 0.85).split(",")[1] });
-      if (batch.length >= 3) await flushBatch3x();
+      // Clone strip canvas for the 10-strip grid
+      const snap = document.createElement("canvas");
+      snap.width = stripCanvas.width; snap.height = stripCanvas.height;
+      snap.getContext("2d").drawImage(stripCanvas, 0, 0);
+      batch.push({ start: t, end: Math.min(duration, t + stepSec), img: snap });
+
+      status.textContent = `⚡ ស្កេន ${Math.floor(t)}/${Math.floor(duration)}s (ផ្គុំ ${batch.length}/${BATCH_SIZE} ឈុត)...`;
+      if (batch.length >= BATCH_SIZE) await flushGridSheet10x();
     }
-    if (!srtAbortFlag) await flushBatch3x();
+    if (!srtAbortFlag) await flushGridSheet10x();
 
     if (!entries.length) {
       status.textContent = "⚠️ រកមិនឃើញអក្សរទេ! សូមប្ដូរទីតាំងអក្សរទៅ «ពាក់កណ្ដាលក្រោម» ឬ «ពេញអេក្រង់»។";
       return;
     }
-
-    if (!srtAbortFlag) {
-      status.textContent = "⏳ រង់ចាំ ២ វិនាទី មុនកែអក្ខរាវិរុទ្ធតាមវចនានុក្រមខ្មែរ...";
-      await waitMs(2500);
-      await window.proofreadSrtKhmer(true);
-    }
-    status.textContent = `✅ រួចរាល់! អានបាន ${entries.length} ឃ្លា (ល្បឿន x3 • រំលង ${skippedFrames} ឈុតដដែល)។`;
+    status.textContent = `✅ រួចរាល់! អានបាន ${entries.length} ឃ្លា (ផ្ញើ AI តែ ${aiCalls} ដង • រំលង ${skippedFrames} ឈុតដដែល)។`;
   };
 
   const origOpenStudio = window.openStudioTool;
@@ -522,9 +549,9 @@
     if (tool === "srtMaker") {
       const box = document.getElementById("studioWorkspace"); if (!box) return;
       box.innerHTML = `
-        <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT (ល្បឿន x3 + វចនានុក្រមខ្មែរ)</h3>
+        <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT (Grid Sheet 10x + វចនានុក្រមខ្មែរ)</h3>
         <div class="p-3 rounded-xl bg-slate-950/70 border border-purple-500/30 space-y-2.5">
-          <div class="text-xs font-bold text-cyan-300">🎬 ជំហានទី ១៖ ជ្រើសវីដេអូ / សំឡេង</div>
+          <div class="text-xs font-bold text-cyan-300">🎬 ជំហានទី ១៖ ជ្រើសវីដេអូ (ណែនាំរើសពី Files)</div>
           <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden active:scale-95">
             📁 ចុចជ្រើសវីដេអូពីទូរសព្ទ (MP4 / MOV / MP3)
             <input id="srtVideoFile" type="file" onchange="onSrtVideoSelected(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
@@ -534,7 +561,7 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
             <select id="srtOcrCrop" class="px-2 py-1.5 rounded-lg input-bg text-white">
-              <option value="bottom35" selected>ទីតាំង៖ បាតក្រោម (35%)</option>
+              <option value="bottom35" selected>ទីតាំង៖ បាតក្រោម (28% - ច្បាស់)</option>
               <option value="bottom50">ទីតាំង៖ ពាក់កណ្ដាលក្រោម (50%)</option>
               <option value="full">ទីតាំង៖ ពេញអេក្រង់ (100%)</option>
             </select>
@@ -546,7 +573,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="runVideoAudioToSrt()" class="py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">🎙️ ស្ដាប់សំឡេង → SRT</button>
-            <button onclick="runVideoOcrToSrt()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">⚡ ស្កេនអក្សរ x3 → SRT</button>
+            <button onclick="runVideoOcrToSrt()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">🚀 ស្កេន Grid 10x → SRT</button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <div id="srtVideoStatus" class="text-[11px] text-emerald-300"></div>
