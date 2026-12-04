@@ -1,14 +1,18 @@
-// PHEA AI - PRO AUTO VIDEO/SRT DUBBING (iOS UNLOCK + FRAME-DIFF + 4X CLEAR OCR)
+// PHEA AI - PRO AUTO DUBBING V3 (LIVE PREVIEW + NO-DROP PARSER + ANTI-BUSY)
 (function () {
   let dubFile = null, dubStop = false;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const toSec = (s) => { const m = s.match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000 : 0; };
+  const toSec = (s) => { const m = s.match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1]*3600 + +m[2]*60 + +m[3] + +m[4]/1000 : 0; };
   const fmtT = (t) => { const s = Math.max(0, Math.floor(t)), ms = Math.floor((t - s) * 1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor((s%3600)/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
 
-  async function safeApi(ep, body, retries = 3) {
-    for (let i = 0; i <= retries; i++) {
+  async function safeApi(ep, body, st) {
+    for (let i = 0; i < 4; i++) {
       try { return await apiCall(ep, body); }
-      catch (e) { if (e.data?.needUpgrade || i === retries) throw e; await wait(2000 * (i + 1)); }
+      catch (e) {
+        if (e.data?.needUpgrade || i === 3) throw e;
+        if (st) st.textContent = `⏳ AI ណែន រង់ចាំ ${4*(i+1)} វិនាទី រួចសាកម្ដងទៀត...`;
+        await wait(4000 * (i + 1));
+      }
     }
   }
 
@@ -26,133 +30,78 @@
     return new Blob([buf], { type: "audio/wav" });
   }
 
-  function getFp(src, tc, tctx) {
-    tctx.drawImage(src, 0, 0, tc.width, tc.height);
-    const d = tctx.getImageData(0, 0, tc.width, tc.height).data, g = new Uint8Array(tc.width * tc.height);
-    for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (d[i] * 77 + d[i+1] * 150 + d[i+2] * 29) >> 8;
-    return g;
-  }
-  function diffFp(a, b) {
-    if (!a || !b) return 1;
-    let c = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 20) c++;
-    return c / a.length;
-  }
-
   window.onDubFilePick = function (e) {
     const f = e.target.files?.[0]; if (!f) return;
     dubFile = f;
     const st = document.getElementById("dubStatus");
     if (/\.srt$/i.test(f.name)) {
       const r = new FileReader();
-      r.onload = (ev) => {
-        document.getElementById("dubSrtBox").value = ev.target.result;
-        st.textContent = `✅ បានបញ្ចូល .SRT (${f.name}) — ចុច «២. បញ្ចូលសំឡេង Sync»!`;
-      };
+      r.onload = (ev) => { document.getElementById("dubSrtBox").value = ev.target.result; st.textContent = `✅ បញ្ចូល .SRT (${f.name}) រួចរាល់!`; };
       r.readAsText(f);
     } else {
       const vid = document.getElementById("dubVid");
       if (vid.src && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
       vid.src = URL.createObjectURL(f); vid.load();
       vid.classList.remove("hidden");
-      st.textContent = `✅ បានជ្រើសវីដេអូ៖ ${f.name} — ចុច «១. ស្កេនអក្សរវីដេអូ»!`;
+      st.textContent = `✅ បានជ្រើស៖ ${f.name} — ចុច «១. ស្កេនអក្សរវីដេអូ»!`;
     }
   };
 
   window.dubScanVideoSrt = async function () {
-    const vid = document.getElementById("dubVid"), st = document.getElementById("dubStatus");
+    const vid = document.getElementById("dubVid"), st = document.getElementById("dubStatus"), prevImg = document.getElementById("dubSnapImg");
     if (!dubFile || !vid.src) return showToast("សូមជ្រើសវីដេអូពី Files ជាមុនសិន!");
     dubStop = false;
-    st.textContent = "⚡ កំពុងដោះសោវីដេអូលើទូរសព្ទ...";
-
-    // Unlock iOS Safari video frame decoder inside user click
-    try { vid.muted = true; await vid.play(); await wait(120); vid.pause(); } catch (_) {}
+    st.textContent = "⚡ កំពុងដោះសោវីដេអូលើ iPhone...";
+    try { vid.muted = true; await vid.play(); await wait(150); vid.pause(); } catch (_) {}
     if (vid.readyState < 2) await new Promise((r) => { vid.onloadeddata = r; setTimeout(r, 4000); });
     const dur = vid.duration || 0;
-    if (!dur) return (st.textContent = "⚠️ មិនអាចអានវីដេអូបានទេ សូមចុច Play ១ វិនាទី រួចសាកម្ដងទៀត!");
+    if (!dur) return (st.textContent = "⚠️ សូមចុច Play វីដេអូ ១ វិនាទី រួចចុចស្កេនម្ដងទៀត!");
 
     const c = document.createElement("canvas"), ctx = c.getContext("2d");
-    const tc = document.createElement("canvas"); tc.width = 64; tc.height = 24;
-    const tctx = tc.getContext("2d", { willReadFrequently: true });
+    const entries = [];
+    const step = 3; // 3 seconds per scan (fast & safe from rate limit)
 
-    const entries = []; let batch = [], lastFp = null, calls = 0, lastErr = "";
-
-    const flush = async () => {
-      if (!batch.length) return;
-      const cur = batch; batch = []; calls++;
-      st.textContent = `👁️ AI កំពុងអានឈុតទី #${calls} (${cur.length} ផ្ទាំង) • បាន ${entries.length} ឃ្លា...`;
-
-      const w = cur[0].img.width, h = cur[0].img.height;
-      const g = document.createElement("canvas"); g.width = w; g.height = h * cur.length;
-      const gc = g.getContext("2d");
-      cur.forEach((k, i) => {
-        gc.drawImage(k.img, 0, i * h);
-        gc.fillStyle = "#ef4444"; gc.fillRect(0, i * h, w, 3);
-        gc.fillStyle = "#facc15"; gc.fillRect(4, i * h + 5, 44, 26);
-        gc.fillStyle = "#000"; gc.font = "bold 18px sans-serif"; gc.fillText(`[${i+1}]`, 9, i * h + 24);
-      });
-      const b64 = g.toDataURL("image/jpeg", 0.9).split(",")[1];
-      g.width = 1; g.height = 1;
-
-      try {
-        const res = await safeApi("/api/ai/chat", {
-          accountId: state.user?.accountId || "", mode: "vision", imageBase64: b64, imageMimeType: "image/jpeg",
-          message: `This image has ${cur.length} stacked Khmer video subtitle strips labeled [1] to [${cur.length}].\nRead the EXACT Khmer subtitle text in each strip using accurate Khmer Chuon Nath dictionary spelling.\nReply ONLY one line per strip:\n[1] text or NONE`
-        }, 3);
-        if (res.user) { state.user = res.user; updateUserUI(); }
-        (res.reply || "").normalize("NFC").split("\n").forEach((line) => {
-          const m = line.match(/^\s*\[?(\d+)\]?[:.\-\s]+(.+)$/);
-          if (!m) return;
-          const idx = +m[1] - 1, txt = m[2].replace(/[*#`]/g, "").trim();
-          if (idx >= 0 && idx < cur.length && txt && !/^NONE$/i.test(txt) && txt.length >= 2) {
-            const p = entries[entries.length - 1];
-            const clean = (x) => x.replace(/[\s។.,!?]+/g, "");
-            if (p && (clean(p.text) === clean(txt) || clean(p.text).slice(0, 12) === clean(txt).slice(0, 12))) {
-              p.end = cur[idx].end;
-              if (txt.length > p.text.length) p.text = txt;
-            } else {
-              if (p && p.end > cur[idx].start) p.end = cur[idx].start;
-              entries.push({ start: cur[idx].start, end: cur[idx].end, text: txt });
-            }
-          }
-        });
-        if (entries.length) {
-          document.getElementById("dubSrtBox").value = entries.map((e, i) => `${i+1}\n${fmtT(e.start)} --> ${fmtT(e.end)}\n${e.text}`).join("\n\n");
-        }
-      } catch (err) {
-        lastErr = err.message;
-        if (err.data?.needUpgrade) { dubStop = true; openVipModal(); }
-      }
-      if (!dubStop) await wait(1200);
-    };
-
-    for (let t = 0.5; t < dur; t += 1.5) {
+    for (let t = 0.5; t < dur; t += step) {
       if (dubStop) break;
       vid.currentTime = t;
       await new Promise((r) => { const d = () => { vid.removeEventListener("seeked", d); r(); }; vid.addEventListener("seeked", d); setTimeout(d, 1500); });
-      await wait(60); // Wait 1 frame for iOS render
+      await wait(80);
 
-      const cy = Math.floor(vid.videoHeight * 0.68), ch = vid.videoHeight - cy;
-      c.width = Math.min(1024, vid.videoWidth || 640);
+      const cy = Math.floor(vid.videoHeight * 0.65), ch = vid.videoHeight - cy;
+      c.width = Math.min(960, vid.videoWidth || 640);
       c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 180;
       ctx.drawImage(vid, 0, cy, vid.videoWidth, ch, 0, 0, c.width, c.height);
 
-      const fp = getFp(c, tc, tctx);
-      if (lastFp && diffFp(fp, lastFp) < 0.05) {
-        if (batch.length) batch[batch.length - 1].end = Math.min(dur, t + 1.5);
-        else if (entries.length) entries[entries.length - 1].end = Math.min(dur, t + 1.5);
-        st.textContent = `⚡ ស្កេន ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
-        continue;
-      }
-      lastFp = fp;
-      const snap = document.createElement("canvas"); snap.width = c.width; snap.height = c.height;
-      snap.getContext("2d").drawImage(c, 0, 0);
-      batch.push({ start: t, end: Math.min(dur, t + 1.5), img: snap });
-      if (batch.length >= 4) await flush();
-    }
-    if (!dubStop) await flush();
+      const dataUrl = c.toDataURL("image/jpeg", 0.88);
+      if (prevImg) { prevImg.src = dataUrl; prevImg.classList.remove("hidden"); }
+      st.textContent = `👁️ កំពុងអានវិនាទី ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
 
-    if (entries.length) st.textContent = `✅ អានបាន ${entries.length} ឃ្លា! ពិនិត្យអក្សរ រួចចុច «២. បញ្ចូលសំឡេង Sync»។`;
-    else st.textContent = lastErr ? `⚠️ AI មានបញ្ហា៖ ${lastErr}` : "⚠️ រកមិនឃើញអក្សរទេ! សូមចុច Play វីដេអូ ១ វិនាទី រួចសាកម្ដងទៀត។";
+      try {
+        const res = await safeApi("/api/ai/chat", {
+          accountId: state.user?.accountId || "", mode: "vision",
+          imageBase64: dataUrl.split(",")[1], imageMimeType: "image/jpeg",
+          message: "Read ONLY the Khmer subtitle text visible in this image using accurate Chuon Nath Khmer dictionary spelling. Output ONLY the subtitle text, nothing else. If there is no subtitle, reply NONE."
+        }, st);
+        if (res.user) { state.user = res.user; updateUserUI(); }
+        const txt = (res.reply || "").normalize("NFC").replace(/[*#`]/g, "").replace(/\n+/g, " ").trim();
+        if (txt && !/^NONE$/i.test(txt) && txt.length >= 2) {
+          const p = entries[entries.length - 1];
+          const clean = (x) => x.replace(/[\s។.,!?]+/g, "");
+          if (p && (clean(p.text) === clean(txt) || clean(p.text).slice(0, 10) === clean(txt).slice(0, 10))) {
+            p.end = Math.min(dur, t + step);
+            if (txt.length > p.text.length) p.text = txt;
+          } else {
+            entries.push({ start: t, end: Math.min(dur, t + step), text: txt });
+          }
+          document.getElementById("dubSrtBox").value = entries.map((e, i) => `${i+1}\n${fmtT(e.start)} --> ${fmtT(e.end)}\n${e.text}`).join("\n\n");
+        }
+      } catch (err) {
+        st.textContent = "⚠️ " + err.message;
+        if (err.data?.needUpgrade) { openVipModal(); break; }
+      }
+      if (!dubStop) await wait(4200); // Anti-429 safe pace
+    }
+    st.textContent = entries.length ? `✅ អានបាន ${entries.length} ឃ្លា! ឥឡូវចុច «២. បញ្ចូលសំឡេង Sync»។` : "⚠️ រកមិនឃើញអក្សរទេ! សូមមើលរូបខាងលើតើមានអក្សរច្បាស់ឬអត់។";
   };
 
   window.runAutoDubSync = async function () {
@@ -178,7 +127,7 @@
       if (dubStop) break;
       st.textContent = `🎙️ ${voice} កំពុងនិយាយឃ្លាទី ${i+1}/${blocks.length}...`;
       try {
-        const res = await safeApi("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice }, 2);
+        const res = await safeApi("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice }, st);
         if (res.user) { state.user = res.user; updateUserUI(); }
         if (res.audioBase64) {
           const bin = atob(res.audioBase64), arr = new Uint8Array(bin.length);
@@ -193,7 +142,7 @@
       } catch (err) {
         if (err.data?.needUpgrade) { openVipModal(); break; }
       }
-      await wait(900);
+      await wait(1200);
     }
     try { await ctx.close(); } catch (_) {}
 
@@ -205,7 +154,6 @@
         timeline[off + i] = Math.max(-1, Math.min(1, timeline[off + i] + c.pcm[i]));
       }
     });
-
     const url = URL.createObjectURL(encodeWavBlob(timeline, SR));
     out.innerHTML = `<audio controls src="${url}" class="w-full"></audio><a href="${url}" download="phea-dub-${voice}.wav" class="block text-center py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs mt-2">📥 ទាញយកសំឡេង Sync វីដេអូ (.WAV)</a>`;
     st.textContent = `✅ រួចរាល់! ${voice} បានបញ្ចូលសំឡេង ${clips.length} ឃ្លា ស៊ីម៉ោងវីដេអូ ១០០%!`;
@@ -221,12 +169,13 @@
       if (!box || document.getElementById("dubSection")) return;
       box.insertAdjacentHTML("beforeend", `
         <div id="dubSection" class="mt-4 pt-4 border-t border-slate-700 space-y-2.5">
-          <h4 class="font-bold text-xs text-cyan-300">🎬 បញ្ចូលសំឡេងវីដេអូអូតូ (Auto-Dub Leda / Orus)</h4>
+          <h4 class="font-bold text-xs text-cyan-300">🎬 បញ្ចូលសំឡេងវីដេអូអូតូ V3 (Auto-Dub Leda / Orus)</h4>
           <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden">
             📁 ជ្រើសវីដេអូ (MP4) ឬ ឯកសារ .SRT ពី Files
             <input type="file" onchange="onDubFilePick(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
           </div>
           <video id="dubVid" controls muted playsinline class="hidden w-full max-h-40 rounded-xl bg-black border border-slate-700"></video>
+          <img id="dubSnapImg" class="hidden w-full rounded-lg border border-amber-400/50" />
           <div class="grid grid-cols-2 gap-2">
             <button onclick="dubScanVideoSrt()" class="py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">👁️ ១. ស្កេនអក្សរវីដេអូ</button>
             <button onclick="runAutoDubSync()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">🎙️ ២. បញ្ចូលសំឡេង Sync</button>
@@ -235,7 +184,7 @@
             <div id="dubStatus" class="text-[11px] text-emerald-300"></div>
             <button onclick="stopDubJob()" class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-[11px] font-bold">⏹️ ឈប់</button>
           </div>
-          <textarea id="dubSrtBox" rows="5" placeholder="អក្សរ .SRT នឹងលោតនៅទីនេះ (អាចកែពាក្យខុសមុនពេលឱ្យ Leda/Orus និយាយ)..." class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs code-font text-cyan-100"></textarea>
+          <textarea id="dubSrtBox" rows="5" placeholder="អក្សរ .SRT នឹងលោតនៅទីនេះ..." class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs code-font text-cyan-100"></textarea>
           <div id="dubAudioOut"></div>
         </div>`);
     }
