@@ -61,6 +61,50 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.25); }
     .glow-gold { box-shadow: 0 0 20px rgba(245, 158, 11, 0.25); }
+
+    /* Markdown Typography Styling */
+    .ai-md strong { color: #ffffff; font-weight: 700; }
+    .ai-md em { color: #cbd5e1; font-style: italic; }
+    .ai-md h1, .ai-md h2, .ai-md h3 {
+      color: #38bdf8;
+      font-weight: 700;
+      margin: 0.75em 0 0.35em;
+      line-height: 1.35;
+    }
+    .ai-md h1 { font-size: 1.15em; }
+    .ai-md h2 { font-size: 1.08em; }
+    .ai-md h3 { font-size: 1.02em; }
+    .ai-md ul, .ai-md ol {
+      margin: 0.45em 0;
+      padding-left: 1.25em;
+    }
+    .ai-md ul { list-style-type: disc; }
+    .ai-md ol { list-style-type: decimal; }
+    .ai-md li { margin: 0.25em 0; }
+    .ai-md hr {
+      border: 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      margin: 0.8em 0;
+    }
+    .ai-md blockquote {
+      border-left: 3px solid #06b6d4;
+      padding-left: 0.75em;
+      margin: 0.5em 0;
+      color: #94a3b8;
+    }
+    .ai-md code.inline-code {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+      padding: 0.1em 0.35em;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+    }
+    .ai-md a {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -501,7 +545,7 @@
 
   <script>
     // ========================================================================
-    // PHEA AI ULTIMATE - FRONTEND ENGINE (30 FEATURES + KHQR + ADMIN)
+    // PHEA AI ULTIMATE - FRONTEND ENGINE (30 FEATURES + MARKDOWN + KHQR + ADMIN)
     // ========================================================================
     const API_BASE = "https://phea-ai-server.huyday172.workers.dev";
 
@@ -856,25 +900,110 @@
         .replace(/>/g, "&gt;");
     }
 
+    // Full Markdown Renderer (Bold, Italic, Headings, Lists, HR, Blockquote, Inline Code, Code Blocks)
     function formatAiText(raw, idx) {
-      let escaped = escapeHtml(raw);
-      escaped = escaped.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const codeBlocks = [];
+      let text = String(raw || "").replace(/\r\n/g, "\n");
+
+      // 1. Extract fenced code blocks safely before escaping
+      text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
         const cleanCode = code.trim();
         const encoded = encodeURIComponent(cleanCode);
         const isHtml = lang.toLowerCase() === "html" || cleanCode.includes("<html");
-        return `
+        const html = `
           <div class="my-2 rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
             <div class="px-3 py-1.5 bg-slate-900 flex items-center justify-between text-[11px] text-slate-400">
-              <span>${lang || "CODE"}</span>
+              <span>${escapeHtml(lang || "CODE")}</span>
               <div class="flex gap-2">
                 ${isHtml ? `<button onclick="openCodePreview(decodeURIComponent('${encoded}'))" class="text-emerald-400 font-bold">▶️ Preview</button>` : ""}
                 <button onclick="copyEncodedText('${encoded}')" class="text-cyan-400 font-bold">📋 Copy</button>
               </div>
             </div>
-            <pre class="p-3 text-xs code-font overflow-x-auto text-cyan-100">${cleanCode}</pre>
+            <pre class="p-3 text-xs code-font overflow-x-auto text-cyan-100">${escapeHtml(cleanCode)}</pre>
           </div>`;
+        codeBlocks.push(html);
+        return `@@CODEBLOCK_${codeBlocks.length - 1}@@`;
       });
-      return escaped.replace(/\n/g, "<br>");
+
+      // 2. Escape remaining HTML
+      text = escapeHtml(text);
+
+      // 3. Inline formatting helper
+      const formatInline = (line) => {
+        return line
+          .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+          .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/__([\s\S]+?)__/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>")
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      };
+
+      // 4. Line-by-line block parsing
+      const lines = text.split("\n");
+      let out = [];
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) { out.push("</ul>"); inUl = false; }
+        if (inOl) { out.push("</ol>"); inOl = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+          closeLists();
+          out.push(trimmed);
+          continue;
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          closeLists();
+          out.push("<hr />");
+          continue;
+        }
+        const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          closeLists();
+          const level = hMatch[1].length;
+          out.push(`<h${level}>${formatInline(hMatch[2])}</h${level}>`);
+          continue;
+        }
+        if (/^&gt;\s?(.*)$/.test(trimmed)) {
+          closeLists();
+          out.push(`<blockquote>${formatInline(trimmed.replace(/^&gt;\s?/, ""))}</blockquote>`);
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[\*\-•]\s+(.+)$/);
+        if (ulMatch) {
+          if (inOl) { out.push("</ol>"); inOl = false; }
+          if (!inUl) { out.push("<ul>"); inUl = true; }
+          out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+          continue;
+        }
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (inUl) { out.push("</ul>"); inUl = false; }
+          if (!inOl) { out.push("<ol>"); inOl = true; }
+          out.push(`<li>${formatInline(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeLists();
+        if (trimmed === "") {
+          out.push('<div class="h-2"></div>');
+        } else {
+          out.push(`<div>${formatInline(line)}</div>`);
+        }
+      }
+      closeLists();
+
+      let finalHtml = out.join("");
+      codeBlocks.forEach((block, i) => {
+        finalHtml = finalHtml.replace(`@@CODEBLOCK_${i}@@`, block);
+      });
+      return finalHtml;
     }
 
     function renderMessages() {
@@ -905,7 +1034,7 @@
           return `
             <div class="flex justify-start">
               <div class="max-w-[92%] card-bg rounded-2xl rounded-tl-sm px-4 py-3 text-sm space-y-2 ${m.isError ? "border-red-500/50 text-red-300" : ""}">
-                <div class="leading-relaxed">${formatAiText(m.text, i)}</div>
+                <div class="ai-md leading-relaxed">${formatAiText(m.text, i)}</div>
                 <div class="pt-1.5 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] text-slate-400">
                   <button onclick="copyEncodedText('${enc}')" class="hover:text-cyan-300">📋 ចម្លង</button>
                   <button onclick="readAloudText(decodeURIComponent('${enc}'))" class="hover:text-amber-300">🔊 ស្ដាប់សំឡេង</button>
@@ -1095,7 +1224,7 @@
           message: `បំបែកស្គ្រីបខាងក្រោមជាតួអង្គប្រុស ស្រី និងអ្នកនិទានរឿង ដោយប្រើ tag <dubbing voice="km-KH-PisethNeural"> សម្រាប់ប្រុស និងអត្ថបទធម្មតាសម្រាប់ស្រី ជាភាសាខ្មែរធម្មជាតិ៖\n\n${text}`
         });
         state.user = res.user; updateUserUI();
-        out.innerHTML = `<div class="p-3 rounded-xl bg-slate-950 text-xs">${formatAiText(res.reply, 0)}</div>`;
+        out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950 text-xs">${formatAiText(res.reply, 0)}</div>`;
       } catch (err) {
         out.innerHTML = `<div class="text-xs text-red-400">⚠️ ${err.message}</div>`;
       }
@@ -1115,7 +1244,7 @@
           message: `សរសេររឿងអប់រំជាភាសាខ្មែរចែកជា ${count} ឈុត (Scenes) ដោយឈុតនីមួយៗមាន៖ ១) អត្ថបទនិទានខ្មែរខ្លី ២) Image Prompt ជាភាសាអង់គ្លេសដែលរក្សារូបរាងតួអង្គដដែលគ្រប់ឈុត៖ [${charLock || "Cambodian 2D animated character"}]។\nប្រធានបទ៖ ${idea}`
         });
         state.user = res.user; updateUserUI();
-        out.innerHTML = `<div class="p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
+        out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
       } catch (err) {
         out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
       }
@@ -1159,7 +1288,7 @@
           message: `បង្កើតឈុតទីផ្សារពេញលេញជាភាសាខ្មែរសម្រាប់៖ "${topic}" រួមមាន៖ ១) ប្រយោគទាក់ចិត្ត ៣ វិនាទីដំបូង (TikTok Hook) ២) Caption លក់លើ Facebook ៣) ចំណងជើង YouTube SEO + Tags ៤) Prompt សម្រាប់បង្កើតរូបភាព Thumbnail ទាក់ទាញ។`
         });
         state.user = res.user; updateUserUI();
-        out.innerHTML = `<div class="p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
+        out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
       } catch (err) {
         out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
       }
@@ -1182,7 +1311,7 @@
             message: "១) ដកស្រង់អក្សរទាំងអស់ដែលមានក្នុងរូបភាពនេះ (OCR) និងបកប្រែជាភាសាខ្មែរ។ ២) សរសេរ Image Generation Prompt ជាភាសាអង់គ្លេសលម្អិតដើម្បីបង្កើតរូបភាពស្រដៀងនេះឡើងវិញ។"
           });
           state.user = res.user; updateUserUI();
-          out.innerHTML = `<div class="p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
+          out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
         } catch (err) {
           out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
         }
@@ -1205,7 +1334,7 @@
             message: `សង្ខេប និងវិភាគខ្លឹមសារឯកសារ "${file.name}" ខាងក្រោមជាភាសាខ្មែរ (បើជាកូដ សូមពិនិត្យកំហុស និងកែលម្អ)៖\n\n${text}`
           });
           state.user = res.user; updateUserUI();
-          out.innerHTML = `<div class="p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
+          out.innerHTML = `<div class="ai-md p-3 rounded-xl bg-slate-950">${formatAiText(res.reply, 0)}</div>`;
         } catch (err) {
           out.innerHTML = `<div class="text-red-400">⚠️ ${err.message}</div>`;
         }
