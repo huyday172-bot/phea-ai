@@ -1,5 +1,5 @@
 // ============================================================================
-// PHEA AI ULTIMATE - SUPER ADDONS (6 PRO FEATURES: LIVE, CANVAS, FILE, RESEARCH, STYLES, REGEN)
+// PHEA AI ULTIMATE - SUPER ADDONS (6 PRO FEATURES + LARGE VIDEO-TO-SRT)
 // File: addons.js
 // ============================================================================
 (function () {
@@ -7,15 +7,14 @@
   let selectedImgStyle = "";
   let liveCallActive = false;
   let liveRec = null;
+  let srtAbortFlag = false;
 
-  // 1. Add Deep Research Mode Prompt
   if (typeof MODE_PROMPTS !== "undefined") {
     MODE_PROMPTS.research =
       "DEEP RESEARCH MODE (Gemini/Grok Style): Conduct thorough, structured research using Google Search. Break down the topic with clear headings, key data, pros/cons, and a clean comparison summary.";
   }
 
   function injectAddonUI() {
-    // A. Add Deep Research, Live Call & Canvas buttons to Mode Bar
     const grokBtn = document.getElementById("modeBtn-grok");
     if (grokBtn && !document.getElementById("modeBtn-research")) {
       grokBtn.insertAdjacentHTML(
@@ -26,7 +25,6 @@
       );
     }
 
-    // B. Add Image Style Presets Bar (visible in Image Mode)
     const modeBar = grokBtn?.parentElement;
     if (modeBar && !document.getElementById("imgStyleBar")) {
       modeBar.insertAdjacentHTML(
@@ -43,7 +41,6 @@
       );
     }
 
-    // C. Add File Upload Button directly in Chat Input Bar
     const micBtn = document.getElementById("micBtn");
     if (micBtn && !document.getElementById("chatFileAttachBtn")) {
       micBtn.insertAdjacentHTML(
@@ -54,7 +51,6 @@
       );
     }
 
-    // D. File Preview Bar
     const imgPrev = document.getElementById("imagePreviewBar");
     if (imgPrev && !document.getElementById("filePreviewBar")) {
       imgPrev.insertAdjacentHTML(
@@ -66,7 +62,6 @@
       );
     }
 
-    // E. Inject Live Voice Call Modal & Canvas Document Editor Modal
     if (!document.getElementById("liveVoiceModal")) {
       document.body.insertAdjacentHTML(
         "beforeend",
@@ -95,19 +90,14 @@
     }
   }
 
-  // 2. Style Presets Helper
+  // Style Presets & File Upload
   window.pickImgStyle = function (style, btn) {
     selectedImgStyle = style;
-    document.querySelectorAll(".img-st-btn").forEach((b) => {
-      b.className = "img-st-btn px-2.5 py-1 rounded-lg input-bg text-slate-200 shrink-0";
-    });
+    document.querySelectorAll(".img-st-btn").forEach((b) => { b.className = "img-st-btn px-2.5 py-1 rounded-lg input-bg text-slate-200 shrink-0"; });
     if (btn) btn.className = "img-st-btn px-2.5 py-1 rounded-lg bg-pink-500 text-slate-950 font-bold shrink-0";
   };
-
-  // 3. File Upload Helper
   window.handleChatFileAttach = function (e) {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
       attachedFile = { name: file.name, content: String(ev.target.result || "").slice(0, 12000) };
@@ -119,12 +109,11 @@
   };
   window.clearAttachedFile = function () {
     attachedFile = null;
-    const inp = document.getElementById("chatFileInput");
-    if (inp) inp.value = "";
+    const inp = document.getElementById("chatFileInput"); if (inp) inp.value = "";
     document.getElementById("filePreviewBar")?.classList.add("hidden");
   };
 
-  // 4. Canvas Editor Helpers
+  // Canvas Editor
   window.openCanvasEditor = function (text = "") {
     if (text) document.getElementById("canvasTextarea").value = text;
     document.getElementById("canvasModal").classList.remove("hidden");
@@ -134,63 +123,41 @@
     document.getElementById("canvasModal").classList.add("hidden");
     document.getElementById("canvasModal").classList.remove("flex");
   };
-  window.copyCanvasText = function () {
-    navigator.clipboard.writeText(document.getElementById("canvasTextarea").value);
-    showToast("📋 បានចម្លងអត្ថបទពី Canvas!");
-  };
-  window.downloadCanvasTxt = function () {
-    downloadTextFile("phea-canvas.txt", document.getElementById("canvasTextarea").value);
-  };
+  window.copyCanvasText = function () { navigator.clipboard.writeText(document.getElementById("canvasTextarea").value); showToast("📋 បានចម្លង!"); };
+  window.downloadCanvasTxt = function () { downloadTextFile("phea-canvas.txt", document.getElementById("canvasTextarea").value); };
   window.downloadCanvasDoc = function () {
-    const content = document.getElementById("canvasTextarea").value.replace(/\n/g, "<br>");
-    const docHtml = `<html><head><meta charset="utf-8"></head><body style="font-family:sans-serif;line-height:1.6;">${content}</body></html>`;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([docHtml], { type: "application/msword" }));
-    a.download = "phea-canvas.doc";
-    a.click();
+    const html = `<html><head><meta charset="utf-8"></head><body style="font-family:sans-serif;line-height:1.6;">${document.getElementById("canvasTextarea").value.replace(/\n/g, "<br>")}</body></html>`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "application/msword" })); a.download = "phea-canvas.doc"; a.click();
   };
 
-  // 5. Live Voice Call Helpers
-  window.openLiveVoiceCall = function () {
-    document.getElementById("liveVoiceModal").classList.remove("hidden");
-    document.getElementById("liveVoiceModal").classList.add("flex");
-  };
+  // Live Voice Call
+  window.openLiveVoiceCall = function () { document.getElementById("liveVoiceModal").classList.remove("hidden"); document.getElementById("liveVoiceModal").classList.add("flex"); };
   window.closeLiveVoiceCall = function () {
-    liveCallActive = false;
-    if (liveRec) try { liveRec.stop(); } catch (_) {}
+    liveCallActive = false; if (liveRec) try { liveRec.stop(); } catch (_) {}
     window.speechSynthesis?.cancel();
-    document.getElementById("liveVoiceModal").classList.add("hidden");
-    document.getElementById("liveVoiceModal").classList.remove("flex");
+    document.getElementById("liveVoiceModal").classList.add("hidden"); document.getElementById("liveVoiceModal").classList.remove("flex");
   };
   window.toggleLiveListen = function () {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return showToast("ទូរសព្ទមិនគាំទ្រ Live Voice ទេ");
     if (liveCallActive) {
-      liveCallActive = false;
-      try { liveRec.stop(); } catch (_) {}
+      liveCallActive = false; try { liveRec.stop(); } catch (_) {}
       document.getElementById("liveStatusText").textContent = "បានផ្អាកការស្ដាប់។";
       document.getElementById("liveToggleBtn").textContent = "▶️ ចាប់ផ្ដើមនិយាយ";
       return;
     }
-    liveCallActive = true;
-    document.getElementById("liveToggleBtn").textContent = "⏹️ ឈប់និយាយ";
+    liveCallActive = true; document.getElementById("liveToggleBtn").textContent = "⏹️ ឈប់និយាយ";
     startLiveRound(SR);
   };
   function startLiveRound(SR) {
     if (!liveCallActive) return;
-    liveRec = new SR();
-    liveRec.lang = state.lang === "km" ? "km-KH" : "en-US";
+    liveRec = new SR(); liveRec.lang = state.lang === "km" ? "km-KH" : "en-US";
     document.getElementById("liveStatusText").textContent = "🎙️ កំពុងស្ដាប់អ្នកនិយាយ...";
     liveRec.onresult = async (e) => {
       const spoken = e.results[0][0].transcript;
       document.getElementById("liveStatusText").textContent = `អ្នក៖ "${spoken}"\n⏳ AI កំពុងគិត...`;
       try {
-        const res = await apiCall("/api/ai/chat", {
-          accountId: state.user?.accountId || "",
-          message: spoken,
-          systemRole: "Live Voice Call Mode: Answer concisely in 2-3 natural spoken sentences.",
-          lang: state.lang
-        });
+        const res = await apiCall("/api/ai/chat", { accountId: state.user?.accountId || "", message: spoken, systemRole: "Live Voice Call Mode: Answer concisely in 2-3 natural spoken sentences.", lang: state.lang });
         state.user = res.user; updateUserUI();
         const reply = res.reply.replace(/[*#`]/g, "");
         document.getElementById("liveStatusText").textContent = reply.slice(0, 220);
@@ -201,24 +168,205 @@
           u.onend = () => { if (liveCallActive) setTimeout(() => startLiveRound(SR), 400); };
           window.speechSynthesis.speak(u);
         }
-      } catch (err) {
-        document.getElementById("liveStatusText").textContent = "⚠️ " + err.message;
-      }
+      } catch (err) { document.getElementById("liveStatusText").textContent = "⚠️ " + err.message; }
     };
     liveRec.onerror = () => { if (liveCallActive) document.getElementById("liveStatusText").textContent = "សូមចុចនិយាយម្ដងទៀត"; };
     liveRec.start();
   }
 
-  // 6. Enhance setChatMode, sendChatMessage & renderMessages (Regenerate, Edit, Canvas, File, Style)
+  // ==========================================================================
+  // LARGE VIDEO-TO-SRT (16kHz AUDIO EXTRACT & AUTO-CHUNK + UNLIMITED VIDEO OCR)
+  // ==========================================================================
+  const fmtSrtTime = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    const ms = Math.floor((sec - s) * 1000);
+    return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+  };
+  const parseSrtTime = (str) => {
+    const m = String(str).match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+    return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000 : 0;
+  };
+  function shiftSrtBlock(rawSrt, offsetSec, startIndex) {
+    const blocks = rawSrt.replace(/\r\n/g, "\n").trim().split(/\n\n+/);
+    let idx = startIndex; const out = [];
+    for (const b of blocks) {
+      const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+      const timeIdx = lines.findIndex((l) => l.includes("-->"));
+      if (timeIdx === -1) continue;
+      const [a, z] = lines[timeIdx].split("-->").map((x) => parseSrtTime(x.trim()) + offsetSec);
+      const text = lines.slice(timeIdx + 1).join("\n");
+      if (text) out.push(`${idx++}\n${fmtSrtTime(a)} --> ${fmtSrtTime(z)}\n${text}`);
+    }
+    return { text: out.join("\n\n"), nextIndex: idx };
+  }
+  function encodeMonoWavBase64(samples, sampleRate = 16000) {
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const v = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); ws(8, "WAVE"); ws(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, samples.length * 2, true);
+    let off = 44;
+    for (let i = 0; i < samples.length; i++, off += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    const bytes = new Uint8Array(buf); let bin = "";
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(bin);
+  }
+  function downsampleTo16k(audioBuffer) {
+    const srcRate = audioBuffer.sampleRate, targetRate = 16000;
+    const ch0 = audioBuffer.getChannelData(0);
+    if (srcRate === targetRate) return ch0;
+    const ratio = srcRate / targetRate, len = Math.floor(ch0.length / ratio);
+    const out = new Float32Array(len);
+    for (let i = 0; i < len; i++) out[i] = ch0[Math.floor(i * ratio)];
+    return out;
+  }
+
+  window.stopSrtJob = function () { srtAbortFlag = true; showToast("⏹️ កំពុងឈប់..."); };
+
+  window.runVideoAudioToSrt = async function () {
+    const file = document.getElementById("srtVideoFile")?.files?.[0];
+    if (!file) return showToast("សូមជ្រើសរើសវីដេអូ ឬសំឡេងជាមុនសិន!");
+    const status = document.getElementById("srtVideoStatus"), pre = document.getElementById("stSrtOutput");
+    srtAbortFlag = false;
+    status.textContent = "🎵 កំពុងទាញយកសំឡេង (16kHz) ចេញពីវីដេអូ...";
+
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const decoded = await ctx.decodeAudioData(arrayBuf);
+      const mono16k = downsampleTo16k(decoded);
+      try { await ctx.close(); } catch (_) {}
+
+      const chunkSec = 90, chunkSamples = chunkSec * 16000;
+      const totalChunks = Math.ceil(mono16k.length / chunkSamples);
+      let allParts = [], nextIdx = 1;
+
+      for (let c = 0; c < totalChunks; c++) {
+        if (srtAbortFlag) break;
+        const offsetSec = c * chunkSec;
+        status.textContent = `🎙️ កំពុងស្ដាប់ផ្នែកទី ${c + 1}/${totalChunks} (${Math.floor(offsetSec / 60)}:${String(offsetSec % 60).padStart(2, "0")})...`;
+        const slice = mono16k.subarray(c * chunkSamples, Math.min(mono16k.length, (c + 1) * chunkSamples));
+        const wavBase64 = encodeMonoWavBase64(slice, 16000);
+
+        const res = await apiCall("/api/ai/chat", {
+          accountId: state.user?.accountId || "",
+          mode: "vision",
+          imageBase64: wavBase64,
+          imageMimeType: "audio/wav",
+          message: "Transcribe all speech in this audio into valid .SRT format starting from 00:00:00,000. Keep the original language (Khmer or English). Output ONLY raw SRT content with no markdown or explanations."
+        });
+        state.user = res.user; updateUserUI();
+        const cleaned = (res.reply || "").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+        const shifted = shiftSrtBlock(cleaned, offsetSec, nextIdx);
+        if (shifted.text) { allParts.push(shifted.text); nextIdx = shifted.nextIndex; }
+      }
+
+      const finalSrt = allParts.join("\n\n");
+      if (!finalSrt) { status.textContent = "⚠️ មិនអាចដកស្រង់សំឡេងបានទេ។"; return; }
+      pre.textContent = finalSrt; pre.classList.remove("hidden");
+      status.textContent = srtAbortFlag ? "⏹️ បានឈប់ និងរក្សាទុកផ្នែកដែលធ្វើរួច!" : `✅ បង្កើត .SRT ជោគជ័យ (${totalChunks} ផ្នែក)!`;
+      downloadTextFile("phea-audio-subtitles.srt", finalSrt);
+    } catch (err) {
+      status.textContent = "⚠️ មិនអាចទាញសំឡេងបានទេ៖ " + err.message;
+    }
+  };
+
+  window.runVideoOcrToSrt = async function () {
+    const file = document.getElementById("srtVideoFile")?.files?.[0];
+    if (!file) return showToast("សូមជ្រើសរើសវីដេអូជាមុនសិន!");
+    const stepSec = Number(document.getElementById("srtOcrStep")?.value || 3);
+    const status = document.getElementById("srtVideoStatus"), pre = document.getElementById("stSrtOutput");
+    srtAbortFlag = false;
+    status.textContent = "👁️ កំពុងបើកវីដេអូដើម្បីស្កេនអក្សរ...";
+
+    const video = document.createElement("video");
+    video.muted = true; video.playsInline = true;
+    video.src = URL.createObjectURL(file);
+    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+
+    const duration = video.duration || 0;
+    const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    const entries = []; let lastText = "";
+
+    for (let t = 0.5; t < duration; t += stepSec) {
+      if (srtAbortFlag) break;
+      status.textContent = `👁️ កំពុងអានអក្សរនៅ ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")} / ${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, "0")}...`;
+      video.currentTime = t;
+      await new Promise((r) => { video.onseeked = r; });
+
+      const cropY = Math.floor(video.videoHeight * 0.62), cropH = video.videoHeight - cropY;
+      canvas.width = Math.min(960, video.videoWidth);
+      canvas.height = Math.floor((cropH / video.videoWidth) * canvas.width);
+      ctx.drawImage(video, 0, cropY, video.videoWidth, cropH, 0, 0, canvas.width, canvas.height);
+
+      try {
+        const res = await apiCall("/api/ai/chat", {
+          accountId: state.user?.accountId || "",
+          mode: "vision",
+          imageBase64: canvas.toDataURL("image/jpeg", 0.75).split(",")[1],
+          imageMimeType: "image/jpeg",
+          message: "Read ONLY the exact visible subtitle text in this image (Khmer or English). If no subtitle text, reply NONE. No explanations."
+        });
+        state.user = res.user; updateUserUI();
+        const txt = (res.reply || "").replace(/[*#`]/g, "").trim();
+        if (txt && !/^NONE$/i.test(txt)) {
+          if (txt === lastText && entries.length) entries[entries.length - 1].end = Math.min(duration, t + stepSec);
+          else { entries.push({ start: t, end: Math.min(duration, t + stepSec), text: txt }); lastText = txt; }
+        }
+      } catch (err) { status.textContent = "⚠️ ផ្អាក៖ " + err.message; break; }
+    }
+
+    URL.revokeObjectURL(video.src);
+    if (!entries.length) { status.textContent = "⚠️ រកមិនឃើញអក្សរលើវីដេអូទេ។"; return; }
+    const srt = entries.map((e, i) => `${i + 1}\n${fmtSrtTime(e.start)} --> ${fmtSrtTime(e.end)}\n${e.text}`).join("\n\n");
+    pre.textContent = srt; pre.classList.remove("hidden");
+    status.textContent = `✅ អានអក្សរបាន ${entries.length} ឃ្លា និងទាញយក .SRT រួចរាល់!`;
+    downloadTextFile("phea-ocr-subtitles.srt", srt);
+  };
+
+  const origOpenStudio = window.openStudioTool;
+  window.openStudioTool = function (tool) {
+    if (origOpenStudio) origOpenStudio(tool);
+    if (tool === "srtMaker") {
+      const box = document.getElementById("studioWorkspace"); if (!box) return;
+      box.innerHTML = `
+        <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT (វីដេអូធំៗ & អត្ថបទ)</h3>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-purple-500/30 space-y-2.5">
+          <div class="text-xs font-bold text-cyan-300">🎬 បង្ហោះវីដេអូ / សំឡេង (ទាញសំឡេង 16kHz & កាត់ជាកង់ៗ)</div>
+          <input id="srtVideoFile" type="file" accept="video/*,audio/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-600 file:text-white file:font-bold" />
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+            <select id="srtOcrStep" class="px-2 py-1 rounded-lg input-bg text-white">
+              <option value="2">OCR 2 វិនាទី (ច្បាស់)</option>
+              <option value="3" selected>OCR 3 វិនាទី (លឿន)</option>
+              <option value="4">OCR 4 វិនាទី</option>
+            </select>
+            <button onclick="stopSrtJob()" class="px-3 py-1 rounded-lg bg-red-500/20 text-red-300 font-bold">⏹️ ឈប់</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="runVideoAudioToSrt()" class="py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">🎙️ ស្ដាប់សំឡេង → SRT</button>
+            <button onclick="runVideoOcrToSrt()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">👁️ អានអក្សរលើវីដេអូ → SRT</button>
+          </div>
+          <div id="srtVideoStatus" class="text-[11px] text-emerald-300"></div>
+        </div>
+        <textarea id="stSrtSource" rows="4" placeholder="ឬបិទភ្ជាប់អត្ថបទដើម្បីបំប្លែងជា .SRT..." class="w-full p-3 rounded-xl input-bg text-xs text-white"></textarea>
+        <button onclick="runStudioSrt()" class="w-full py-2.5 rounded-xl bg-purple-500 text-white font-bold text-xs">⚡ បង្កើត .SRT ពីអត្ថបទ</button>
+        <pre id="stSrtOutput" class="hidden p-3 rounded-xl bg-slate-950 text-xs code-font overflow-x-auto max-h-60"></pre>`;
+    }
+  };
+
+  // Enhance Mode, Send & Render
   const origSetMode = window.setChatMode;
   window.setChatMode = function (mode) {
     if (origSetMode) origSetMode(mode);
     ["auto", "image", "think", "artifact", "grok", "research"].forEach((m) => {
-      const btn = document.getElementById("modeBtn-" + m);
-      if (!btn) return;
-      btn.className = m === mode
-        ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0"
-        : "px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-200 shrink-0";
+      const btn = document.getElementById("modeBtn-" + m); if (!btn) return;
+      btn.className = m === mode ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shrink-0" : "px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-200 shrink-0";
     });
     document.getElementById("imgStyleBar")?.classList.toggle("hidden", mode !== "image");
   };
@@ -227,8 +375,7 @@
   window.sendChatMessage = async function () {
     const input = document.getElementById("chatInput");
     if (attachedFile) {
-      const note = input.value.trim() || "សូមអាន សង្ខេប និងវិភាគឯកសារនេះ";
-      input.value = `${note}\n\n[ឯកសារ៖ ${attachedFile.name}]\n${attachedFile.content}`;
+      input.value = `${input.value.trim() || "សូមអាន សង្ខេប និងវិភាគឯកសារនេះ"}\n\n[ឯកសារ៖ ${attachedFile.name}]\n${attachedFile.content}`;
       clearAttachedFile();
     } else if (activeChatMode === "image" && selectedImgStyle && input.value.trim()) {
       input.value = `${input.value.trim()}, ${selectedImgStyle}`;
@@ -237,35 +384,28 @@
   };
 
   window.regenerateLastAi = function () {
-    const s = getActiveSession();
-    if (!s.messages.length) return;
+    const s = getActiveSession(); if (!s.messages.length) return;
     if (s.messages[s.messages.length - 1].role === "ai") s.messages.pop();
-    const lastUser = s.messages.pop();
-    if (!lastUser) return;
+    const lastUser = s.messages.pop(); if (!lastUser) return;
     document.getElementById("chatInput").value = lastUser.text || "";
     saveSessions(); renderMessages(); sendChatMessage();
   };
 
   window.editUserMessage = function (idx) {
-    const s = getActiveSession();
-    const msg = s.messages[idx];
-    if (!msg) return;
+    const s = getActiveSession(), msg = s.messages[idx]; if (!msg) return;
     document.getElementById("chatInput").value = msg.text || "";
     s.messages = s.messages.slice(0, idx);
-    saveSessions(); renderMessages();
-    document.getElementById("chatInput").focus();
+    saveSessions(); renderMessages(); document.getElementById("chatInput").focus();
   };
 
   const origRender = window.renderMessages;
   window.renderMessages = function () {
     origRender();
-    const s = getActiveSession();
-    const container = document.getElementById("chatMessages");
+    const s = getActiveSession(), container = document.getElementById("chatMessages");
     if (!s.messages.length || !container) return;
     const rows = container.children;
     s.messages.forEach((m, i) => {
-      const row = rows[i];
-      if (!row) return;
+      const row = rows[i]; if (!row) return;
       if (m.role === "user") {
         const bubble = row.firstElementChild;
         if (bubble && !bubble.querySelector(".edit-msg-btn")) {
