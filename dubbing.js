@@ -1,19 +1,18 @@
-// PHEA AI - PRO AUTO DUBBING V3 (LIVE PREVIEW + NO-DROP PARSER + ANTI-BUSY)
+// PHEA AI - LOCAL KHMER OCR (TESSERACT.JS) + AUTO DUBBING (LEDA / ORUS)
 (function () {
-  let dubFile = null, dubStop = false;
+  let dubFile = null, dubStop = false, tessWorker = null;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const toSec = (s) => { const m = s.match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1]*3600 + +m[2]*60 + +m[3] + +m[4]/1000 : 0; };
   const fmtT = (t) => { const s = Math.max(0, Math.floor(t)), ms = Math.floor((t - s) * 1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor((s%3600)/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
 
-  async function safeApi(ep, body, st) {
-    for (let i = 0; i < 4; i++) {
-      try { return await apiCall(ep, body); }
-      catch (e) {
-        if (e.data?.needUpgrade || i === 3) throw e;
-        if (st) st.textContent = `⏳ AI ណែន រង់ចាំ ${4*(i+1)} វិនាទី រួចសាកម្ដងទៀត...`;
-        await wait(4000 * (i + 1));
-      }
-    }
+  function loadTesseractLib() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      s.onload = res; s.onerror = () => rej(new Error("មិនអាចទាញម៉ាស៊ីន OCR បានទេ"));
+      document.head.appendChild(s);
+    });
   }
 
   function encodeWavBlob(samples, sr = 24000) {
@@ -30,6 +29,29 @@
     return new Blob([buf], { type: "audio/wav" });
   }
 
+  function getFp(src, tc, tctx) {
+    tctx.drawImage(src, 0, 0, tc.width, tc.height);
+    const d = tctx.getImageData(0, 0, tc.width, tc.height).data, g = new Uint8Array(tc.width * tc.height);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (d[i]*77 + d[i+1]*150 + d[i+2]*29) >> 8;
+    return g;
+  }
+  function diffFp(a, b) {
+    if (!a || !b) return 1;
+    let c = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 22) c++;
+    return c / a.length;
+  }
+
+  // Boost white subtitle text contrast for higher Local OCR accuracy
+  function boostSubtitleContrast(canvas, ctx) {
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = (d[i]*77 + d[i+1]*150 + d[i+2]*29) >> 8;
+      const v = lum > 175 ? 0 : 255; // Invert bright text to black on white
+      d[i] = d[i+1] = d[i+2] = v;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
   window.onDubFilePick = function (e) {
     const f = e.target.files?.[0]; if (!f) return;
     dubFile = f;
@@ -43,7 +65,7 @@
       if (vid.src && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
       vid.src = URL.createObjectURL(f); vid.load();
       vid.classList.remove("hidden");
-      st.textContent = `✅ បានជ្រើស៖ ${f.name} — ចុច «១. ស្កេនអក្សរវីដេអូ»!`;
+      st.textContent = `✅ បានជ្រើស៖ ${f.name} — ចុច «១. ស្កេន Local OCR»!`;
     }
   };
 
@@ -51,57 +73,73 @@
     const vid = document.getElementById("dubVid"), st = document.getElementById("dubStatus"), prevImg = document.getElementById("dubSnapImg");
     if (!dubFile || !vid.src) return showToast("សូមជ្រើសវីដេអូពី Files ជាមុនសិន!");
     dubStop = false;
-    st.textContent = "⚡ កំពុងដោះសោវីដេអូលើ iPhone...";
-    try { vid.muted = true; await vid.play(); await wait(150); vid.pause(); } catch (_) {}
+
+    try {
+      st.textContent = "⏳ កំពុងបើកម៉ាស៊ីន Local OCR ខ្មែរលើទូរសព្ទ (លើកដំបូងរង់ចាំបន្តិច)...";
+      await loadTesseractLib();
+      if (!tessWorker) tessWorker = await window.Tesseract.createWorker("khm");
+    } catch (err) {
+      return (st.textContent = "⚠️ " + err.message);
+    }
+
+    try { vid.muted = true; await vid.play(); await wait(120); vid.pause(); } catch (_) {}
     if (vid.readyState < 2) await new Promise((r) => { vid.onloadeddata = r; setTimeout(r, 4000); });
     const dur = vid.duration || 0;
     if (!dur) return (st.textContent = "⚠️ សូមចុច Play វីដេអូ ១ វិនាទី រួចចុចស្កេនម្ដងទៀត!");
 
-    const c = document.createElement("canvas"), ctx = c.getContext("2d");
-    const entries = [];
-    const step = 3; // 3 seconds per scan (fast & safe from rate limit)
+    const c = document.createElement("canvas"), ctx = c.getContext("2d", { willReadFrequently: true });
+    const tc = document.createElement("canvas"); tc.width = 64; tc.height = 24;
+    const tctx = tc.getContext("2d", { willReadFrequently: true });
+
+    const entries = [], step = 2;
+    let lastFp = null, skipped = 0;
 
     for (let t = 0.5; t < dur; t += step) {
       if (dubStop) break;
       vid.currentTime = t;
       await new Promise((r) => { const d = () => { vid.removeEventListener("seeked", d); r(); }; vid.addEventListener("seeked", d); setTimeout(d, 1500); });
-      await wait(80);
+      await wait(60);
 
-      const cy = Math.floor(vid.videoHeight * 0.65), ch = vid.videoHeight - cy;
+      const cy = Math.floor(vid.videoHeight * 0.68), ch = vid.videoHeight - cy;
       c.width = Math.min(960, vid.videoWidth || 640);
-      c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 180;
+      c.height = Math.floor((ch / (vid.videoWidth || 640)) * c.width) || 160;
       ctx.drawImage(vid, 0, cy, vid.videoWidth, ch, 0, 0, c.width, c.height);
 
-      const dataUrl = c.toDataURL("image/jpeg", 0.88);
+      const fp = getFp(c, tc, tctx);
+      if (lastFp && diffFp(fp, lastFp) < 0.05) {
+        skipped++;
+        if (entries.length) entries[entries.length - 1].end = Math.min(dur, t + step);
+        st.textContent = `⚡ រំលងឈុតដដែល ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
+        continue;
+      }
+      lastFp = fp;
+
+      boostSubtitleContrast(c, ctx);
+      const dataUrl = c.toDataURL("image/png");
       if (prevImg) { prevImg.src = dataUrl; prevImg.classList.remove("hidden"); }
-      st.textContent = `👁️ កំពុងអានវិនាទី ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
+      st.textContent = `👁️ Local OCR កំពុងអាន ${Math.floor(t)}/${Math.floor(dur)}s (បាន ${entries.length} ឃ្លា)...`;
 
       try {
-        const res = await safeApi("/api/ai/chat", {
-          accountId: state.user?.accountId || "", mode: "vision",
-          imageBase64: dataUrl.split(",")[1], imageMimeType: "image/jpeg",
-          message: "Read ONLY the Khmer subtitle text visible in this image using accurate Chuon Nath Khmer dictionary spelling. Output ONLY the subtitle text, nothing else. If there is no subtitle, reply NONE."
-        }, st);
-        if (res.user) { state.user = res.user; updateUserUI(); }
-        const txt = (res.reply || "").normalize("NFC").replace(/[*#`]/g, "").replace(/\n+/g, " ").trim();
-        if (txt && !/^NONE$/i.test(txt) && txt.length >= 2) {
+        const { data } = await tessWorker.recognize(dataUrl);
+        const txt = (data.text || "").normalize("NFC").replace(/[^\u1780-\u17FF0-9a-zA-Z\s។.,!?]/g, "").replace(/\s+/g, " ").trim();
+        if (txt.length >= 3) {
           const p = entries[entries.length - 1];
           const clean = (x) => x.replace(/[\s។.,!?]+/g, "");
-          if (p && (clean(p.text) === clean(txt) || clean(p.text).slice(0, 10) === clean(txt).slice(0, 10))) {
+          if (p && (clean(p.text) === clean(txt) || clean(p.text).slice(0, 8) === clean(txt).slice(0, 8))) {
             p.end = Math.min(dur, t + step);
             if (txt.length > p.text.length) p.text = txt;
           } else {
+            if (p && p.end > t) p.end = t;
             entries.push({ start: t, end: Math.min(dur, t + step), text: txt });
           }
           document.getElementById("dubSrtBox").value = entries.map((e, i) => `${i+1}\n${fmtT(e.start)} --> ${fmtT(e.end)}\n${e.text}`).join("\n\n");
         }
-      } catch (err) {
-        st.textContent = "⚠️ " + err.message;
-        if (err.data?.needUpgrade) { openVipModal(); break; }
-      }
-      if (!dubStop) await wait(4200); // Anti-429 safe pace
+      } catch (_) {}
     }
-    st.textContent = entries.length ? `✅ អានបាន ${entries.length} ឃ្លា! ឥឡូវចុច «២. បញ្ចូលសំឡេង Sync»។` : "⚠️ រកមិនឃើញអក្សរទេ! សូមមើលរូបខាងលើតើមានអក្សរច្បាស់ឬអត់។";
+
+    st.textContent = entries.length
+      ? `✅ Local OCR អានបាន ${entries.length} ឃ្លា (រំលង ${skipped} ឈុតដដែល)! អាចកែពាក្យ រួចចុច «២. បញ្ចូលសំឡេង Sync»។`
+      : "⚠️ រកមិនឃើញអក្សរទេ! សូមមើលរូបខាងលើតើអក្សរច្បាស់ឬអត់។";
   };
 
   window.runAutoDubSync = async function () {
@@ -127,7 +165,7 @@
       if (dubStop) break;
       st.textContent = `🎙️ ${voice} កំពុងនិយាយឃ្លាទី ${i+1}/${blocks.length}...`;
       try {
-        const res = await safeApi("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice }, st);
+        const res = await apiCall("/api/ai/tts", { accountId: state.user?.accountId || "", text: blocks[i].text, voiceName: voice });
         if (res.user) { state.user = res.user; updateUserUI(); }
         if (res.audioBase64) {
           const bin = atob(res.audioBase64), arr = new Uint8Array(bin.length);
@@ -142,7 +180,7 @@
       } catch (err) {
         if (err.data?.needUpgrade) { openVipModal(); break; }
       }
-      await wait(1200);
+      await wait(1000);
     }
     try { await ctx.close(); } catch (_) {}
 
@@ -169,15 +207,15 @@
       if (!box || document.getElementById("dubSection")) return;
       box.insertAdjacentHTML("beforeend", `
         <div id="dubSection" class="mt-4 pt-4 border-t border-slate-700 space-y-2.5">
-          <h4 class="font-bold text-xs text-cyan-300">🎬 បញ្ចូលសំឡេងវីដេអូអូតូ V3 (Auto-Dub Leda / Orus)</h4>
+          <h4 class="font-bold text-xs text-cyan-300">🎬 Local OCR (គ្មាន Limit) + Auto-Dub Leda/Orus</h4>
           <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden">
             📁 ជ្រើសវីដេអូ (MP4) ឬ ឯកសារ .SRT ពី Files
             <input type="file" onchange="onDubFilePick(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
           </div>
           <video id="dubVid" controls muted playsinline class="hidden w-full max-h-40 rounded-xl bg-black border border-slate-700"></video>
-          <img id="dubSnapImg" class="hidden w-full rounded-lg border border-amber-400/50" />
+          <img id="dubSnapImg" class="hidden w-full rounded-lg border border-amber-400/50 bg-white" />
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="dubScanVideoSrt()" class="py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">👁️ ១. ស្កេនអក្សរវីដេអូ</button>
+            <button onclick="dubScanVideoSrt()" class="py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">👁️ ១. ស្កេន Local OCR</button>
             <button onclick="runAutoDubSync()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">🎙️ ២. បញ្ចូលសំឡេង Sync</button>
           </div>
           <div class="flex items-center justify-between gap-2">
