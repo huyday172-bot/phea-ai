@@ -1,5 +1,5 @@
 // ============================================================================
-// PHEA AI ULTIMATE - SUPER ADDONS (iOS UPLOAD FIX + FRAME-DIFF + PARALLEL 3X)
+// PHEA AI ULTIMATE - SUPER ADDONS (100% iOS DIRECT FILE UPLOAD + X3 OCR)
 // File: addons.js
 // ============================================================================
 (function () {
@@ -176,7 +176,7 @@
   }
 
   // ==========================================================================
-  // iOS SAFE VIDEO-TO-SRT (FRAME-DIFF + PARALLEL 3X MINI-BATCH + KHMER DICT)
+  // iOS DIRECT-TAP VIDEO-TO-SRT (FRAME-DIFF + PARALLEL 3X + KHMER DICTIONARY)
   // ==========================================================================
   const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
   const fmtSrtTime = (sec) => {
@@ -212,11 +212,6 @@
     for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 22) changed++;
     return changed / a.length;
   }
-
-  window.triggerSrtFilePicker = function () {
-    const inp = document.getElementById("srtVideoFile");
-    if (inp) { inp.value = ""; inp.click(); }
-  };
 
   window.onSrtVideoSelected = function (e) {
     const file = e.target.files?.[0];
@@ -380,7 +375,6 @@
     }
   };
 
-  // FRAME-DIFF SCENE SCAN + PARALLEL 3X MINI-BATCH OCR (FAST + SAFE RAM)
   window.runVideoOcrToSrt = async function () {
     const file = selectedSrtFile || document.getElementById("srtVideoFile")?.files?.[0];
     if (!file) return showToast("សូមចុចជ្រើសវីដេអូជាមុនសិន!");
@@ -506,10 +500,10 @@
         <h3 class="font-bold text-purple-300">💬 បង្កើតអក្សររត់ .SRT (ល្បឿន x3 + វចនានុក្រមខ្មែរ)</h3>
         <div class="p-3 rounded-xl bg-slate-950/70 border border-purple-500/30 space-y-2.5">
           <div class="text-xs font-bold text-cyan-300">🎬 ជំហានទី ១៖ ជ្រើសវីដេអូ / សំឡេង</div>
-          <input id="srtVideoFile" type="file" accept="video/*,audio/*" onchange="onSrtVideoSelected(event)" style="position:fixed;left:-9999px;opacity:0;" />
-          <button type="button" onclick="triggerSrtFilePicker()" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center active:scale-95">
+          <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden active:scale-95">
             📁 ចុចជ្រើសវីដេអូពីទូរសព្ទ (MP4 / MOV / MP3)
-          </button>
+            <input id="srtVideoFile" type="file" onchange="onSrtVideoSelected(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+          </div>
           <div id="srtPreviewWrap" class="hidden">
             <video id="srtPreviewVideo" controls muted playsinline preload="auto" class="w-full max-h-44 rounded-xl bg-black border border-slate-700"></video>
           </div>
