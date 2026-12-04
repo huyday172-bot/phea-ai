@@ -404,7 +404,7 @@
           : "px-3 py-1.5 rounded-xl text-xs font-semibold input-bg text-slate-200 shrink-0";
       });
       const names = { auto: "✨ Auto", image: "🎨 គូររូបក្នុងឆាត", think: "🧠 Deep Think", artifact: "⚡ Artifact Studio", grok: "🔥 Grok Mode" };
-      showToast("បានបើក៖ " + names[mode]);
+      showToast("បានបើក៖ " + (names[mode] || mode));
     }
 
     async function initApp() {
@@ -609,7 +609,7 @@
     function renderMessages() {
       const container = document.getElementById("chatMessages"), session = getActiveSession();
       if (!session.messages.length) {
-        container.innerHTML = `<div class="card-bg rounded-3xl p-5 text-center space-y-2 my-4"><div class="text-3xl">✨</div><h3 class="font-bold text-cyan-300">សួស្ដី! ស្វាគមន៍មកកាន់ PHEA AI ULTIMATE</h3><p class="text-xs text-slate-400">ជ្រើសរើស Mode ទាំង ៤ ខាងលើ (គូររូប, Deep Think, Artifact, Grok) ឬបើក <strong>ស្ទូឌីយោ 30 មុខងារ</strong>!</p></div>`;
+        container.innerHTML = `<div class="card-bg rounded-3xl p-5 text-center space-y-2 my-4"><div class="text-3xl">✨</div><h3 class="font-bold text-cyan-300">សួស្ដី! ស្វាគមន៍មកកាន់ PHEA AI ULTIMATE</h3><p class="text-xs text-slate-400">ជ្រើសរើស Mode ខាងលើ (គូររូប, Deep Think, Artifact, Grok, Deep Research, Live Call, Canvas) ឬបើក <strong>ស្ទូឌីយោ 30 មុខងារ</strong>!</p></div>`;
         return;
       }
       container.innerHTML = session.messages.map((m) => {
@@ -873,5 +873,6 @@
 
     window.addEventListener("DOMContentLoaded", initApp);
   </script>
+  <script src="addons.js"></script>
 </body>
 </html>
