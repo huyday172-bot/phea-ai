@@ -1,4 +1,4 @@
-// PHEA AI - 0.5s SYNC OCR + UNLIMITED SREYMOM & PISETH + AUTO-DUB
+// PHEA AI - 0.5s SYNC OCR + FAST 3X UNLIMITED TTS (EDGE/GOOGLE FALLBACK)
 (function () {
   const EDGE_TTS_URL = "https://phea-edge-tts.huyday172.workers.dev";
   let dubFile = null, dubStop = false, tessWorker = null;
@@ -7,12 +7,10 @@
   const fmtT = (t) => { const s = Math.max(0, Math.floor(t)), ms = Math.floor((Math.max(0, t) - s) * 1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor((s%3600)/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
 
   const PRO_VOICES = [
-    ["km-KH-SreymomNeural", "♾️ ស្រីមុំ (Sreymom — Unlimited)"],
-    ["km-KH-PisethNeural", "♾️ ពិសិដ្ឋ (Piseth — Unlimited)"],
+    ["km-KH-SreymomNeural", "♾️ ស្រីមុំ (Sreymom — Unlimited x3)"],
+    ["km-KH-PisethNeural", "♾️ ពិសិដ្ឋ (Piseth — Unlimited x3)"],
     ["Leda", "👩 Leda (Gemini — និទានរឿងទន់ភ្លន់)"],
-    ["Orus", "👨 Orus (Gemini — និទានរឿងជ្រៅ ច្បាស់)"],
-    ["Aoede", "👩 Aoede (Gemini — កក់ក្ដៅ)"],
-    ["Charon", "👨 Charon (Gemini — សំឡេងធំ)"]
+    ["Orus", "👨 Orus (Gemini — និទានរឿងជ្រៅ ច្បាស់)"]
   ];
 
   function cleanKhmerOcrText(raw) {
@@ -85,7 +83,10 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, voice })
       });
-      if (!r.ok) throw new Error("Edge TTS Error");
+      if (!r.ok) {
+        const errTxt = await r.text().catch(() => "");
+        throw new Error(`HTTP ${r.status} ${errTxt.slice(0, 60)}`);
+      }
       return await r.arrayBuffer();
     } else {
       const res = await apiCall("/api/ai/tts", { accountId: state.user?.accountId || "", text, voiceName: voice });
@@ -184,7 +185,7 @@
         }
       } catch (_) {}
     }
-    st.textContent = entries.length ? `✅ អានបាន ${entries.length} ឃ្លា! ចុច «🎙️ ៣. សំឡេងពេញ» ដើម្បីឱ្យស្រីមុំ/ពិសិដ្ឋនិយាយ។` : "⚠️ រកមិនឃើញអក្សរទេ!";
+    st.textContent = entries.length ? `✅ អានបាន ${entries.length} ឃ្លា! ចុច «🎙️ ៣. សំឡេងពេញ»។` : "⚠️ រកមិនឃើញអក្សរទេ!";
   };
 
   window.copySrtForExternalAi = function () {
@@ -227,6 +228,7 @@
     st.textContent = "✅ កែអក្ខរាវិរុទ្ធរួចរាល់!";
   };
 
+  // FAST 3X PARALLEL FOR UNLIMITED TTS + INSTANT ERROR REPORTING
   window.runAutoDubSync = async function () {
     const raw = document.getElementById("dubSrtBox")?.value?.trim();
     const voice = document.getElementById("stVoiceName")?.value || "km-KH-SreymomNeural";
@@ -247,32 +249,41 @@
     const clips = []; let maxEnd = blocks[blocks.length - 1].end + 2;
     const isEdge = voice.startsWith("km-KH-");
     const vLabel = voice.includes("Sreymom") ? "ស្រីមុំ" : voice.includes("Piseth") ? "ពិសិដ្ឋ" : voice;
+    const step = isEdge ? 3 : 1;
+    let lastErr = "", failStreak = 0;
 
-    for (let i = 0; i < blocks.length; i++) {
+    for (let i = 0; i < blocks.length; i += step) {
       if (dubStop) break;
-      let ok = false;
-      for (let attempt = 0; attempt < 2 && !dubStop; attempt++) {
-        st.textContent = `🎙️ ${vLabel} កំពុងនិយាយឃ្លា ${i+1}/${blocks.length} (បាន ${clips.length} ឃ្លា)...`;
+      const batch = blocks.slice(i, i + step);
+      st.textContent = `🚀 ${vLabel} កំពុងបង្កើតឃ្លា ${Math.min(i + step, blocks.length)}/${blocks.length} (បាន ${clips.length} ឃ្លា)...`;
+      let batchOk = 0;
+      await Promise.all(batch.map(async (blk) => {
         try {
-          const buf = await fetchVoiceBuffer(blocks[i].text, voice);
+          const buf = await fetchVoiceBuffer(blk.text, voice);
           const dec = await ctx.decodeAudioData(buf);
           const ch0 = dec.getChannelData(0), ratio = dec.sampleRate / SR, len = Math.floor(ch0.length / ratio);
           const pcm = new Float32Array(len);
           for (let j = 0; j < len; j++) pcm[j] = ch0[Math.floor(j * ratio)];
-          clips.push({ start: blocks[i].start, pcm });
-          maxEnd = Math.max(maxEnd, blocks[i].start + len / SR + 0.5);
-          ok = true; break;
+          clips.push({ start: blk.start, pcm });
+          maxEnd = Math.max(maxEnd, blk.start + len / SR + 0.5);
+          batchOk++;
         } catch (err) {
-          if (err.data?.needUpgrade) { dubStop = true; openVipModal(); break; }
-          if (attempt === 0) await wait(isEdge ? 1000 : 3500);
+          lastErr = err.message;
+          if (err.data?.needUpgrade) { dubStop = true; openVipModal(); }
         }
-      }
-      if (!ok && !isEdge) { st.textContent = `⚠️ កូតា Gemini ពេញ! សូមប្ដូរទៅរើស «♾️ ស្រីមុំ» ឬ «♾️ ពិសិដ្ឋ» វិញ។`; break; }
-      if (!dubStop && i < blocks.length - 1) await wait(isEdge ? 250 : 1800);
+      }));
+      if (batchOk === 0) {
+        failStreak++;
+        if (failStreak >= 2) {
+          st.textContent = `⚠️ បរាជ័យ៖ ${lastErr || "Server មិនឆ្លើយតប"} (សូមពិនិត្យថាបាន Deploy phea-edge-tts ថ្មីរួចឬនៅ)`;
+          break;
+        }
+      } else failStreak = 0;
+      if (!dubStop && i + step < blocks.length) await wait(isEdge ? 150 : 1800);
     }
     try { await ctx.close(); } catch (_) {}
 
-    if (!clips.length) return (st.textContent = "⚠️ មិនអាចបង្កើតសំឡេងបានទេ! សូមពិនិត្យថាបាន Deploy Worker `phea-edge-tts` រួចហើយឬនៅ។");
+    if (!clips.length) return;
     const timeline = new Float32Array(Math.ceil(maxEnd * SR));
     clips.forEach((c) => {
       const off = Math.floor(c.start * SR);
@@ -282,12 +293,11 @@
     });
     const url = URL.createObjectURL(encodeWavBlob(timeline, SR));
     out.innerHTML = `<audio controls src="${url}" class="w-full"></audio><a href="${url}" download="phea-dub-${vLabel}.wav" class="block text-center py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs mt-2">📥 ទាញយកសំឡេង Sync វីដេអូ (.WAV)</a>`;
-    st.textContent = `✅ រួចរាល់! ${vLabel} បានបញ្ចូលសំឡេង ${clips.length}/${blocks.length} ឃ្លា!`;
+    st.textContent = `✅ រួចរាល់! ${vLabel} បានបង្កើតសំឡេង ${clips.length}/${blocks.length} ឃ្លា!`;
   };
 
   window.stopDubJob = () => { dubStop = true; showToast("⏹️ កំពុងឈប់..."); };
 
-  // Upgrade single TTS button for Sreymom & Piseth too
   const origTts = window.runStudioTts;
   window.runStudioTts = async function () {
     const voice = document.getElementById("stVoiceName")?.value || "";
@@ -314,7 +324,7 @@
       if (!box || document.getElementById("dubSection")) return;
       box.insertAdjacentHTML("beforeend", `
         <div id="dubSection" class="mt-4 pt-4 border-t border-slate-700 space-y-2.5">
-          <h4 class="font-bold text-xs text-cyan-300">🎬 0.5s Sync OCR + ស្រីមុំ & ពិសិដ្ឋ (Unlimited)</h4>
+          <h4 class="font-bold text-xs text-cyan-300">🎬 0.5s Sync OCR + សំឡេង Unlimited x3</h4>
           <div class="relative w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs text-center overflow-hidden">
             📁 ជ្រើសវីដេអូ (MP4) ឬ ឯកសារ .SRT ពី Files
             <input type="file" onchange="onDubFilePick(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
@@ -324,7 +334,7 @@
           <div class="grid grid-cols-3 gap-1.5">
             <button onclick="dubScanVideoSrt()" class="py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-[11px]">👁️ ១. ស្កេន OCR</button>
             <button onclick="dubFixKhmerSrt()" class="py-2 rounded-xl bg-purple-500 text-white font-bold text-[11px]">✨ ២. កែអក្ខរាវិរុទ្ធ</button>
-            <button onclick="runAutoDubSync()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-[11px]">🎙️ ៣. សំឡេងពេញ</button>
+            <button onclick="runAutoDubSync()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-[11px]">🎙️ ៣. សំឡេង x3</button>
           </div>
           <div class="grid grid-cols-3 gap-1.5 text-[11px]">
             <button onclick="shiftDubSrtTime(-0.5)" class="py-1.5 rounded-xl input-bg text-amber-300 font-bold">⏪ -0.5s</button>
